@@ -33,6 +33,34 @@ final class Rest {
 				'permission_callback' => '__return_true',
 			)
 		);
+		register_rest_route(
+			self::NAMESPACE_V1,
+			'/scan',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( self::class, 'handle_scan' ),
+				'permission_callback' => static function () {
+					return current_user_can( 'manage_options' );
+				},
+			)
+		);
+	}
+
+	/**
+	 * Save the results of a site analysis run in the administrator's browser.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public static function handle_scan( \WP_REST_Request $request ) {
+		if ( strlen( (string) $request->get_body() ) > 2 * MB_IN_BYTES ) {
+			return self::error( 'Body too large.', 400 );
+		}
+		$body = json_decode( (string) $request->get_body(), true );
+		if ( ! is_array( $body ) ) {
+			return self::error( 'Invalid JSON.', 400 );
+		}
+		return new \WP_REST_Response( Scanner::analyse( $body ), 200 );
 	}
 
 	/**

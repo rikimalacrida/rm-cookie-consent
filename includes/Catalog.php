@@ -174,6 +174,21 @@ final class Catalog {
 	}
 
 	/**
+	 * Match the address of any file a page loaded (script, frame, image, stylesheet, font).
+	 *
+	 * @param string $url Address.
+	 */
+	public function match_url( string $url ): ?string {
+		foreach ( array( 'script_src', 'iframe_src', 'img_src', 'link_href' ) as $kind ) {
+			$key = $this->first( $kind, $url );
+			if ( null !== $key ) {
+				return $key;
+			}
+		}
+		return null;
+	}
+
+	/**
 	 * First rule of a kind that matches.
 	 *
 	 * @param string $kind    Rule kind.

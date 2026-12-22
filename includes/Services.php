@@ -215,6 +215,21 @@ final class Services {
 	}
 
 	/**
+	 * Forget a detected service (e.g. the analysis no longer finds it).
+	 *
+	 * @param string $key Service key.
+	 */
+	public static function remove_detected( string $key ): void {
+		$detected = self::detected();
+		if ( ! isset( $detected[ $key ] ) ) {
+			return;
+		}
+		unset( $detected[ $key ] );
+		update_option( self::DETECTED_OPTION, $detected, false );
+		self::sync();
+	}
+
+	/**
 	 * Drop detected entries the admin has since enabled.
 	 */
 	private static function prune_detected(): void {
