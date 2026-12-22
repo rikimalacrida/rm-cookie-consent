@@ -131,3 +131,21 @@ test('settings export downloads JSON', async () => {
   assert.match(download.suggestedFilename(), /^rm-cookie-consent-settings-\d{4}-\d{2}-\d{2}\.json$/);
   await a.context.close();
 });
+
+test('consent log lists a visitor choice and exports CSV', async () => {
+  const v = await visitor();
+  await v.page.goto(BASE + '/');
+  await v.page.click('[data-rm-action="reject"]');
+  const id = await v.page.evaluate(() => window.rmConsent.get().id);
+  await v.page.waitForTimeout(500);
+  await v.context.close();
+  const a = await admin();
+  await a.page.goto(BASE + '/wp-admin/admin.php?page=rm-cc-log&s=' + id);
+  assert.strictEqual(await a.page.locator('table.wp-list-table tbody tr').count(), 1);
+  assert.match(await a.page.locator('table.wp-list-table tbody').textContent(), new RegExp(id));
+  const [download] = await Promise.all([a.page.waitForEvent('download'), a.page.click('text=Download CSV')]);
+  assert.match(download.suggestedFilename(), /^registro-consensi-.*\.csv$/);
+  const csv = require('node:fs').readFileSync(await download.path(), 'utf8');
+  assert.match(csv, new RegExp(id));
+  await a.context.close();
+});

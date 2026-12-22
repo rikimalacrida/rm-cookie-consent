@@ -49,6 +49,7 @@ final class Plugin {
 		WpConsentApi::boot();
 		if ( is_admin() ) {
 			Admin\Admin::boot();
+			Admin\LogPage::boot();
 		}
 		do_action( 'rm_cc_booted' );
 	}

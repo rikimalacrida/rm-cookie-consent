@@ -137,6 +137,32 @@ final class ConsentLog {
 	}
 
 	/**
+	 * Counts for the summary: all accepted, all rejected, custom choice, info-only acknowledgements.
+	 *
+	 * @param array $filters Filters.
+	 * @return array{total:int, accept_all:int, reject_all:int, custom:int, info:int}
+	 */
+	public static function summary( array $filters ): array {
+		global $wpdb;
+		$table = self::table();
+		$where = self::where( $filters );
+		$all   = implode( ',', Settings::CATEGORIES );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- custom table; $where is built from prepared parts.
+		$row    = $wpdb->get_row( $wpdb->prepare( "SELECT COUNT(*) AS total, SUM(method = 'info') AS info, SUM(method <> 'info' AND accepted = %s) AS accept_all, SUM(method <> 'info' AND accepted = 'necessary') AS reject_all FROM {$table} WHERE {$where}", $all ), ARRAY_A );
+		$total  = (int) ( $row['total'] ?? 0 );
+		$info   = (int) ( $row['info'] ?? 0 );
+		$accept = (int) ( $row['accept_all'] ?? 0 );
+		$reject = (int) ( $row['reject_all'] ?? 0 );
+		return array(
+			'total'      => $total,
+			'accept_all' => $accept,
+			'reject_all' => $reject,
+			'custom'     => max( 0, $total - $info - $accept - $reject ),
+			'info'       => $info,
+		);
+	}
+
+	/**
 	 * Delete records older than N months.
 	 *
 	 * @param int $months Retention.
