@@ -97,4 +97,18 @@ class ScanPageTest extends \WP_UnitTestCase {
 		}
 		$this->assertArrayNotHasKey( 'hotjar', Services::detected() );
 	}
+
+	public function test_no_verdict_when_no_page_was_analysed(): void {
+		Scanner::analyse( array( 'pages' => array(), 'skipped' => array( home_url( '/' ) ) ) );
+		$html = get_echo( array( ScanPage::class, 'render' ) );
+		$this->assertStringNotContainsString( 'rm-cc-verdict-ok', $html );
+		$this->assertStringContainsString( 'rm-cc-verdict-none', $html );
+	}
+
+	public function test_unknown_hosts_prevent_the_green_verdict(): void {
+		Scanner::analyse( array( 'pages' => array( array( 'url' => home_url( '/' ), 'after' => array( 'https://cdn.unknown-tracker.example/t.js' ) ) ) ) );
+		$html = get_echo( array( ScanPage::class, 'render' ) );
+		$this->assertStringNotContainsString( 'rm-cc-verdict-ok', $html );
+		$this->assertStringContainsString( 'rm-cc-verdict-warn', $html );
+	}
 }

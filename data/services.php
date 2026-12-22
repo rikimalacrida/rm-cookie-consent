@@ -137,7 +137,7 @@ return array(
 		'note'        => __( 'No cookies, but each visit sends the visitor\'s IP address to Google. Better: load the fonts from your own site (Elementor: Settings › Performance › Load Google Fonts locally).', 'rm-cookie-consent' ),
 		'table_note'  => __( 'Loads the fonts from Google servers: no cookies, but the visitor\'s IP address reaches Google.', 'rm-cookie-consent' ),
 		'match'       => array(
-			'link_href'  => array( '//fonts\.(?:googleapis|gstatic)\.com/' ),
+			'link_href'  => array( '//fonts\.(?:googleapis|gstatic)\.com(?:[/?#:]|$)' ),
 			'style'      => array( '//fonts\.(?:googleapis|gstatic)\.com/' ),
 			'script_src' => array( 'ajax\.googleapis\.com/ajax/libs/webfont/', '//fonts\.googleapis\.com/' ),
 		),

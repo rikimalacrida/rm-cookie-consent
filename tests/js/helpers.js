@@ -62,6 +62,7 @@ function load(opts) {
       w.fetch = (url, init) => { fetches.push({ url, init, body: init && init.body ? JSON.parse(init.body) : null }); return Promise.resolve({ ok: true }); };
       if (opts.gpc) { Object.defineProperty(w.navigator, 'globalPrivacyControl', { value: true, configurable: true }); }
       w.gtagCalls = [];
+      if (opts.timingSpy) { w.timingSizes = []; w.performance.setResourceTimingBufferSize = (n) => w.timingSizes.push(n); }
       if (opts.wpConsent) { w.wpConsentCalls = []; w.wp_set_consent = (cat, val) => w.wpConsentCalls.push([cat, val]); }
       w.HTMLElement.prototype.scrollIntoView = function () {};
       if (opts.bannerRect) {

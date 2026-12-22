@@ -177,4 +177,39 @@ class ServicesTest extends \WP_UnitTestCase {
 		$this->assertStringContainsString( 'data-rm-lightbox="marketing"', $out );
 		$this->assertStringContainsString( 'data-rm-service="youtube"', $out );
 	}
+
+	public function test_snapshot_refreshed_once_after_a_plugin_update(): void {
+		Services::sync();
+		update_option( Services::TEXT_HASH_OPTION, 'old' );
+		update_option( \RM\CookieConsent\Plugin::VERSION_OPTION, '0.1.1' );
+		\RM\CookieConsent\Plugin::deferred_sync();
+		$this->assertNotSame( 'old', get_option( Services::TEXT_HASH_OPTION ) );
+		$this->assertSame( RM_CC_VERSION, get_option( \RM\CookieConsent\Plugin::VERSION_OPTION ) );
+		update_option( Services::TEXT_HASH_OPTION, 'old' );
+		\RM\CookieConsent\Plugin::deferred_sync();
+		$this->assertSame( 'old', get_option( Services::TEXT_HASH_OPTION ), 'only once' );
+	}
+
+	public function test_snapshot_follows_the_privacy_and_cookie_policy_pages(): void {
+		Services::sync();
+		update_option( Services::TEXT_HASH_OPTION, 'old' );
+		update_option( 'wp_page_for_privacy_policy', self::factory()->post->create( array( 'post_type' => 'page' ) ) );
+		$this->assertNotSame( 'old', get_option( Services::TEXT_HASH_OPTION ), 'privacy page chosen' );
+
+		$policy = self::factory()->post->create( array( 'post_type' => 'page', 'post_status' => 'draft' ) );
+		update_option( Settings::OPTION, Settings::merge( Settings::all(), array( 'policy_page_id' => $policy ) ) );
+		update_option( Services::TEXT_HASH_OPTION, 'old' );
+		wp_publish_post( $policy );
+		$this->assertNotSame( 'old', get_option( Services::TEXT_HASH_OPTION ), 'cookie policy published' );
+	}
+
+	public function test_deactivating_a_plugin_syncs_on_the_next_request(): void {
+		Services::sync();
+		do_action( 'deactivated_plugin', 'elementor/elementor.php', false );
+		$this->assertSame( '1', (string) get_option( \RM\CookieConsent\Plugin::SYNC_PENDING_OPTION ) );
+		update_option( Services::TEXT_HASH_OPTION, 'old' );
+		\RM\CookieConsent\Plugin::deferred_sync();
+		$this->assertNotSame( 'old', get_option( Services::TEXT_HASH_OPTION ) );
+		$this->assertFalse( get_option( \RM\CookieConsent\Plugin::SYNC_PENDING_OPTION ) );
+	}
 }

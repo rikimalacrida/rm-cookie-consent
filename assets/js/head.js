@@ -3,6 +3,10 @@
 	'use strict';
 	var c = w.rmConsentConfig || {};
 	var CATS = ['preferences', 'statistics', 'marketing'];
+	// Site analysis: keep every loaded file in the list it reads (browsers keep 250 by default).
+	if (c.scan && w.performance && typeof w.performance.setResourceTimingBufferSize === 'function') {
+		w.performance.setResourceTimingBufferSize(5000);
+	}
 
 	function read() {
 		// Site analysis (administrators only): a fixed state, the stored choice is ignored.

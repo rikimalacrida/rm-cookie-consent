@@ -114,13 +114,23 @@ final class Scanner {
 			'before'        => array(),
 			'unknown_hosts' => array(),
 			'cookies'       => self::classify_cookies( (array) ( $input['cookies'] ?? array() ) ),
-			'stale'         => array_values( array_diff( array_keys( Services::detected() ), $found_keys ) ),
+			'stale'         => array(),
 			'skipped'       => array(),
 		);
 		foreach ( array_slice( (array) ( $input['skipped'] ?? array() ), 0, self::MAX_PAGES ) as $url ) {
 			$url = self::clean_url( $url );
 			if ( '' !== $url && strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) ) === strtolower( $home ) ) {
 				$report['skipped'][] = $url;
+			}
+		}
+		// "Not found now" only means something when every page was analysed, and only for services
+		// first seen on one of those pages: elsewhere the analysis simply did not look.
+		if ( $pages && ! $report['skipped'] ) {
+			foreach ( Services::detected() as $key => $info ) {
+				$seen = self::clean_url( is_array( $info ) ? ( $info['url'] ?? '' ) : '' );
+				if ( ! in_array( $key, $found_keys, true ) && in_array( $seen, $pages, true ) ) {
+					$report['stale'][] = (string) $key;
+				}
 			}
 		}
 		foreach ( $services as $key => $where ) {
@@ -132,14 +142,25 @@ final class Scanner {
 			);
 		}
 		foreach ( $before as $host => $info ) {
-			$key                = (string) current( array_filter( $info['keys'] ) );
-			$category           = '' === $key ? '' : Services::category_for( $key );
+			// Every file counts: one file that is not of a necessary service makes the host a problem.
+			$problem = false;
+			foreach ( $info['keys'] as $file_key ) {
+				if ( '' === $file_key || 'necessary' !== Services::category_for( $file_key ) ) {
+					$problem = true;
+				}
+			}
+			$keys  = array_values( array_unique( array_filter( $info['keys'] ) ) );
+			$key   = (string) ( $keys[0] ?? '' );
+			$names = array();
+			foreach ( $keys as $k ) {
+				$names[] = $known[ $k ] ?? $k;
+			}
 			$report['before'][] = array(
 				'host'     => $host,
 				'service'  => $key,
-				'name'     => $known[ $key ] ?? '',
-				'category' => $category,
-				'problem'  => 'necessary' !== $category,
+				'name'     => implode( ', ', $names ),
+				'category' => '' === $key ? '' : Services::category_for( $key ),
+				'problem'  => $problem,
 				'pages'    => array_values( array_unique( $info['pages'] ) ),
 			);
 		}

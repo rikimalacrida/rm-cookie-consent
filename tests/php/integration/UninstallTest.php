@@ -22,6 +22,7 @@ class UninstallTest extends \WP_UnitTestCase {
 	private function seed(): void {
 		ConsentLog::install_table();
 		Snapshots::install_table();
+		delete_option( 'rm_cc_fingerprint' ); // As on a fresh install: the first sync only records the state.
 		update_option( 'rm_cc_revision', 3 );
 		update_option( 'rm_cc_detected', array( 'ga4' => array() ) );
 		set_transient( 'rm_cc_rl_abc', 1, 60 );

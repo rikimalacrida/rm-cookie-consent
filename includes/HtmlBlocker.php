@@ -288,6 +288,30 @@ final class HtmlBlocker {
 		if ( 'necessary' === $category ) {
 			return $token;
 		}
+		// Hold back only the font rules (@import, @font-face) of this service, when the element has other CSS.
+		$held = array();
+		$rest = preg_replace_callback(
+			'~@import\s[^;{}]*;|@font-face\s*\{[^{}]*\}~i',
+			function ( $m ) use ( $key, &$held ) {
+				if ( $this->catalog->match_style( $m[0] ) === $key ) {
+					$held[] = $m[0];
+					return '';
+				}
+				return $m[0];
+			},
+			(string) $css
+		);
+		if ( $held && '' !== trim( (string) $rest ) ) {
+			$new = array( array( 'type', 'text/plain' ) );
+			foreach ( $attrs as $pair ) {
+				if ( in_array( strtolower( $pair[0] ), array( 'media', 'nonce' ), true ) ) {
+					$new[] = $pair;
+				}
+			}
+			$new[] = array( 'data-rm-category', $category );
+			$new[] = array( 'data-rm-service', $key );
+			return self::build_tag( 'style', $new ) . implode( "\n", $held ) . '</style>' . $open . $rest . '</style>';
+		}
 		$new = array( array( 'type', 'text/plain' ) );
 		foreach ( self::without( $attrs, array( 'type' ) ) as $pair ) {
 			$new[] = $pair;

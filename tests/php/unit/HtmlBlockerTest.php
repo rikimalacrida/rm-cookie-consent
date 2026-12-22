@@ -45,6 +45,15 @@ class HtmlBlockerTest extends TestCase {
 		$this->assertStringContainsString( 'data-rm-service="google_fonts"', $r->html() );
 	}
 
+	public function test_google_fonts_preconnect_without_slash_blocked(): void {
+		foreach ( array( '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>', "<link rel='dns-prefetch' href='//fonts.googleapis.com' />", '<link rel="preconnect" href="https://fonts.googleapis.com:443">' ) as $tag ) {
+			$r = $this->blocker()->rewrite( $tag );
+			$this->assertStringNotContainsString( ' href=', $r->html(), $tag );
+			$this->assertStringContainsString( 'data-rm-service="google_fonts"', $r->html(), $tag );
+		}
+		$this->assertStringContainsString( ' href=', $this->blocker()->rewrite( '<link rel="preconnect" href="https://fonts.googleapis.com.evil.example/">' )->html() );
+	}
+
 	public function test_other_links_untouched(): void {
 		$html = '<link rel="stylesheet" href="https://example.com/wp-content/themes/x/style.css"><link rel="icon" href="/favicon.ico"><link rel="stylesheet">';
 		$r    = $this->blocker()->rewrite( $html );
@@ -52,11 +61,22 @@ class HtmlBlockerTest extends TestCase {
 		$this->assertSame( array(), $r->found() );
 	}
 
-	public function test_style_importing_google_fonts_made_inert(): void {
-		$css = "@import url('https://fonts.googleapis.com/css2?family=Lato');\nbody{font-family:Lato}";
+	public function test_style_with_only_a_google_fonts_import_made_inert(): void {
+		$css = "@import url('https://fonts.googleapis.com/css2?family=Lato');";
 		$r   = $this->blocker()->rewrite( '<style id="theme-fonts">' . $css . '</style>' );
 		$this->assertStringContainsString( '>' . $css . '</style>', $r->html() );
 		$this->assertMatchesRegularExpression( '~<style type="text/plain" id="theme-fonts" data-rm-category="preferences" data-rm-service="google_fonts">~', $r->html() );
+	}
+
+	public function test_only_the_font_rules_of_a_style_are_held_back(): void {
+		$css = "@import url('https://fonts.googleapis.com/css2?family=Lato');\n.site-header{position:sticky}\n@font-face{font-family:X;src:url(https://fonts.gstatic.com/s/x.woff2)}\nbody{font-family:Lato}";
+		$r   = $this->blocker()->rewrite( '<style id="wp-custom-css">' . $css . '</style>' );
+		$html = $r->html();
+		$this->assertMatchesRegularExpression( '~<style type="text/plain" data-rm-category="preferences" data-rm-service="google_fonts">@import url\(\'https://fonts\.googleapis\.com/css2\?family=Lato\'\);\s*@font-face\{font-family:X;src:url\(https://fonts\.gstatic\.com/s/x\.woff2\)\}</style><style id="wp-custom-css">~', $html );
+		$this->assertStringContainsString( '.site-header{position:sticky}', $html );
+		$this->assertStringContainsString( 'body{font-family:Lato}</style>', $html );
+		$this->assertSame( 1, substr_count( $html, 'fonts.googleapis' ) );
+		$this->assertSame( array( 'google_fonts' ), $r->found() );
 	}
 
 	public function test_plain_style_and_svg_gradients_untouched(): void {

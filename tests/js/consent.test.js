@@ -412,3 +412,10 @@ test('scan mode "deny": an earlier choice is ignored, placeholders shown, no ban
   assert.strictEqual(visible(env.d.querySelector('[data-rm-view="banner"]')), false);
   assert.strictEqual(env.fetches.length, 0);
 });
+
+test('scan mode keeps every loaded file in the resource timing list', () => {
+  const env = load({ config: { scan: 'deny' }, timingSpy: true });
+  assert.deepStrictEqual(env.w.timingSizes, [5000]);
+  const visitor = load({ timingSpy: true });
+  assert.deepStrictEqual(visitor.w.timingSizes, [], 'untouched for visitors');
+});

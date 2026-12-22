@@ -89,4 +89,32 @@ class ContextTest extends \WP_UnitTestCase {
 		$this->assertFalse( Context::is_elementor_editing() );
 		unset( $_GET['action'] );
 	}
+
+	public function test_scan_request_renders_as_a_visitor_and_is_not_cached(): void {
+		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		wp_set_current_user( $admin );
+		$_GET['rm_cc_scan']      = \RM\CookieConsent\Scanner::token();
+		$_GET['rm_cc_scan_mode'] = 'accept';
+		$before                  = did_action( 'litespeed_control_set_nocache' );
+		Context::boot_scan();
+		try {
+			$this->assertSame( 0, get_current_user_id(), 'plugins render the page for a visitor' );
+			$this->assertSame( 'accept', Context::scan_mode(), 'mode kept after the user is dropped' );
+			$this->assertSame( $before + 1, did_action( 'litespeed_control_set_nocache' ) );
+			$this->assertTrue( defined( 'DONOTCACHEPAGE' ) && DONOTCACHEPAGE );
+		} finally {
+			Context::boot_scan( true );
+		}
+		$this->assertNull( Context::scan_mode(), 'reset' );
+	}
+
+	public function test_boot_does_nothing_without_a_valid_token(): void {
+		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		wp_set_current_user( $admin );
+		$_GET['rm_cc_scan']      = 'wrong';
+		$_GET['rm_cc_scan_mode'] = 'accept';
+		Context::boot_scan();
+		$this->assertSame( $admin, get_current_user_id() );
+		Context::boot_scan( true );
+	}
 }

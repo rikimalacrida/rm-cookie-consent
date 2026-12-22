@@ -43,6 +43,9 @@ final class Context {
 	 * their own scan token, so a link cannot change what a visitor gets.
 	 */
 	public static function scan_mode(): ?string {
+		if ( null !== self::$scan ) {
+			return self::$scan;
+		}
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- the scan token is checked instead.
 		if ( ! isset( $_GET['rm_cc_scan'], $_GET['rm_cc_scan_mode'] ) ) {
 			return null;
@@ -54,6 +57,40 @@ final class Context {
 			return null;
 		}
 		return Scanner::valid_token( $token ) ? $mode : null;
+	}
+
+	/**
+	 * Mode found by boot_scan() for this request (the administrator is dropped afterwards).
+	 *
+	 * @var string|null
+	 */
+	private static $scan = null;
+
+	/**
+	 * Start a site analysis request (init, very early): remember the mode, then render the page
+	 * as a visitor sees it (plugins that hide tracking from administrators print it), and keep
+	 * the response out of every page cache.
+	 *
+	 * @param bool $reset Forget the mode (tests).
+	 */
+	public static function boot_scan( bool $reset = false ): void {
+		if ( $reset ) {
+			self::$scan = null;
+			return;
+		}
+		$mode = self::scan_mode();
+		if ( null === $mode ) {
+			return;
+		}
+		self::$scan = $mode;
+		wp_set_current_user( 0 );
+		if ( ! headers_sent() ) {
+			nocache_headers();
+		}
+		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+			define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- standard constant read by page cache plugins.
+		}
+		do_action( 'litespeed_control_set_nocache', 'rm-cookie-consent site analysis' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- LiteSpeed Cache API.
 	}
 
 	/**

@@ -170,6 +170,11 @@
 			}
 			say(fmt(c.texts.progress, [i + 1, chosen.urls.length, path]) + ' — ' + c.texts.accept);
 			var after = await pass(url, 'accept');
+			if (!after.ok) {
+				// Without the second pass the page would look free of services and cookies.
+				skipped.push(url);
+				continue;
+			}
 			cookies = cookies.concat(before.cookies, after.cookies);
 			pages.push({ url: url, services: before.services, before: external(before.files), after: external(after.files) });
 		}

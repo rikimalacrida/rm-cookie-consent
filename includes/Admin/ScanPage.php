@@ -181,7 +181,12 @@ final class ScanPage {
 				)
 			) . '</p></div>';
 		}
-		if ( ! $optional && ! $problems && ! $unknown && ! $tracking ) {
+		if ( ! $report['pages'] ) {
+			echo '<div class="notice notice-error inline rm-cc-verdict-none"><p>' . esc_html__( 'No page could be analysed, so there is no result. Choose pages that can be opened, or check the security settings that forbid frames.', 'rm-cookie-consent' ) . '</p></div></div>';
+			return;
+		}
+		$others = (array) ( $report['unknown_hosts'] ?? array() );
+		if ( ! $optional && ! $problems && ! $unknown && ! $tracking && ! $others ) {
 			echo '<div class="notice notice-success inline rm-cc-verdict-ok"><p>' . esc_html__( 'On the pages analysed the site only uses technical cookies and loads nothing from other sites before consent.', 'rm-cookie-consent' ) . '</p></div>';
 		} else {
 			echo '<div class="notice notice-warning inline rm-cc-verdict-warn"><p>';
@@ -197,6 +202,10 @@ final class ScanPage {
 			if ( $unknown ) {
 				/* translators: %d: number of cookies. */
 				$parts[] = sprintf( _n( '%d cookie is unknown: check what sets it.', '%d cookies are unknown: check what sets them.', count( $unknown ), 'rm-cookie-consent' ), count( $unknown ) );
+			}
+			if ( $others ) {
+				/* translators: %d: number of sites. */
+				$parts[] = sprintf( _n( '%d unknown site is contacted after consent: check it.', '%d unknown sites are contacted after consent: check them.', count( $others ), 'rm-cookie-consent' ), count( $others ) );
 			}
 			if ( ! $optional && $tracking ) {
 				$parts[] = __( 'Cookies of known services were found.', 'rm-cookie-consent' );

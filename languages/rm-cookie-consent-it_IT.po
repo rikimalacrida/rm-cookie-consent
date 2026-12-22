@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-22T14:06:36+00:00\n"
-"Project-Id-Version: Cookie Consent 0.1.1\n"
+"POT-Creation-Date: 2026-12-22T14:41:28+00:00\n"
+"Project-Id-Version: Cookie Consent 0.2.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/rm-cookie-consent\n"
 "X-Domain: rm-cookie-consent\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -447,11 +447,15 @@ msgid "Not analysed, because they cannot be opened inside the analysis (a securi
 msgstr "Non analizzate, perché non si possono aprire dentro l'analisi (un'impostazione di sicurezza vieta i riquadri): %s"
 
 #: includes/Admin/ScanPage.php:185
+msgid "No page could be analysed, so there is no result. Choose pages that can be opened, or check the security settings that forbid frames."
+msgstr "Non è stato possibile analizzare nessuna pagina, quindi non c'è alcun risultato. Scegli pagine che si possono aprire, oppure controlla le impostazioni di sicurezza che vietano i riquadri."
+
+#: includes/Admin/ScanPage.php:190
 msgid "On the pages analysed the site only uses technical cookies and loads nothing from other sites before consent."
 msgstr "Nelle pagine analizzate il sito usa solo cookie tecnici e prima del consenso non carica nulla da altri siti."
 
 #. translators: %d: number of services.
-#: includes/Admin/ScanPage.php:191
+#: includes/Admin/ScanPage.php:196
 #, php-format
 msgid "%d service needs consent and is now in the banner."
 msgid_plural "%d services need consent and are now in the banner."
@@ -459,7 +463,7 @@ msgstr[0] "%d servizio richiede il consenso ed è ora nel banner."
 msgstr[1] "%d servizi richiedono il consenso e sono ora nel banner."
 
 #. translators: %d: number of sites.
-#: includes/Admin/ScanPage.php:195
+#: includes/Admin/ScanPage.php:200
 #, php-format
 msgid "%d external site is contacted before consent."
 msgid_plural "%d external sites are contacted before consent."
@@ -467,30 +471,38 @@ msgstr[0] "%d sito esterno viene contattato prima del consenso."
 msgstr[1] "%d siti esterni vengono contattati prima del consenso."
 
 #. translators: %d: number of cookies.
-#: includes/Admin/ScanPage.php:199
+#: includes/Admin/ScanPage.php:204
 #, php-format
 msgid "%d cookie is unknown: check what sets it."
 msgid_plural "%d cookies are unknown: check what sets them."
 msgstr[0] "%d cookie è sconosciuto: controlla cosa lo crea."
 msgstr[1] "%d cookie sono sconosciuti: controlla cosa li crea."
 
-#: includes/Admin/ScanPage.php:202
+#. translators: %d: number of sites.
+#: includes/Admin/ScanPage.php:208
+#, php-format
+msgid "%d unknown site is contacted after consent: check it."
+msgid_plural "%d unknown sites are contacted after consent: check them."
+msgstr[0] "%d sito sconosciuto viene contattato dopo il consenso: controllalo."
+msgstr[1] "%d siti sconosciuti vengono contattati dopo il consenso: controllali."
+
+#: includes/Admin/ScanPage.php:211
 msgid "Cookies of known services were found."
 msgstr "Sono stati trovati cookie di servizi noti."
 
-#: includes/Admin/ScanPage.php:208
+#: includes/Admin/ScanPage.php:217
 msgid "Services found"
 msgstr "Servizi trovati"
 
-#: includes/Admin/ScanPage.php:211
-#: includes/Admin/ScanPage.php:227
+#: includes/Admin/ScanPage.php:220
+#: includes/Admin/ScanPage.php:236
 #: includes/Admin/SettingsPage.php:319
 msgid "Service"
 msgstr "Servizio"
 
-#: includes/Admin/ScanPage.php:211
-#: includes/Admin/ScanPage.php:227
-#: includes/Admin/ScanPage.php:252
+#: includes/Admin/ScanPage.php:220
+#: includes/Admin/ScanPage.php:236
+#: includes/Admin/ScanPage.php:261
 #: includes/Admin/SettingsPage.php:319
 #: includes/Admin/SettingsPage.php:366
 #: includes/Admin/SettingsPage.php:438
@@ -498,81 +510,81 @@ msgstr "Servizio"
 msgid "Category"
 msgstr "Categoria"
 
-#: includes/Admin/ScanPage.php:211
-#: includes/Admin/ScanPage.php:227
+#: includes/Admin/ScanPage.php:220
+#: includes/Admin/ScanPage.php:236
 msgid "Pages"
 msgstr "Pagine"
 
-#: includes/Admin/ScanPage.php:220
+#: includes/Admin/ScanPage.php:229
 msgid "No known service found."
 msgstr "Nessun servizio noto trovato."
 
-#: includes/Admin/ScanPage.php:223
+#: includes/Admin/ScanPage.php:232
 msgid "Loaded from other sites before consent"
 msgstr "Caricato da altri siti prima del consenso"
 
-#: includes/Admin/ScanPage.php:225
+#: includes/Admin/ScanPage.php:234
 msgid "Before the visitor chooses, the pages contacted these sites. Necessary services are fine; for the others the visitor's IP address reaches the site without consent: remove them, load the files from this site, or add a custom blocking rule."
 msgstr "Prima che il visitatore scelga, le pagine hanno contattato questi siti. I servizi necessari vanno bene; per gli altri l'indirizzo IP del visitatore arriva al sito senza consenso: rimuovili, carica i file da questo sito oppure aggiungi una regola di blocco personalizzata."
 
-#: includes/Admin/ScanPage.php:227
+#: includes/Admin/ScanPage.php:236
 msgid "Site"
 msgstr "Sito"
 
-#: includes/Admin/ScanPage.php:232
-#: includes/Admin/ScanPage.php:249
+#: includes/Admin/ScanPage.php:241
+#: includes/Admin/ScanPage.php:258
 msgid "Unknown"
 msgstr "Sconosciuto"
 
-#: includes/Admin/ScanPage.php:241
+#: includes/Admin/ScanPage.php:250
 msgid "Nothing: before consent the pages only load files from this site."
 msgstr "Niente: prima del consenso le pagine caricano solo file di questo sito."
 
-#: includes/Admin/ScanPage.php:244
+#: includes/Admin/ScanPage.php:253
 msgid "Cookies found in the browser"
 msgstr "Cookie trovati nel browser"
 
-#: includes/Admin/ScanPage.php:247
+#: includes/Admin/ScanPage.php:256
 msgid "Cookie Consent (your choice)"
 msgstr "Cookie Consent (la scelta del visitatore)"
 
-#: includes/Admin/ScanPage.php:248
+#: includes/Admin/ScanPage.php:257
 msgid "WordPress (technical)"
 msgstr "WordPress (tecnico)"
 
-#: includes/Admin/ScanPage.php:252
+#: includes/Admin/ScanPage.php:261
 msgid "Cookie"
 msgstr "Cookie"
 
-#: includes/Admin/ScanPage.php:252
+#: includes/Admin/ScanPage.php:261
 msgid "Set by"
 msgstr "Creato da"
 
-#: includes/Admin/ScanPage.php:265
+#: includes/Admin/ScanPage.php:274
 msgid "Unknown cookies: find the plugin or code that sets them. If they track visitors, block that code with a custom rule or move it to the custom scripts; if they are technical, add them to the cookie table under Advanced."
 msgstr "Cookie sconosciuti: trova il plugin o il codice che li crea. Se tracciano i visitatori, blocca quel codice con una regola personalizzata o spostalo negli script personalizzati; se sono tecnici, aggiungili alla tabella cookie in Avanzate."
 
-#: includes/Admin/ScanPage.php:268
+#: includes/Admin/ScanPage.php:277
 msgid "No readable cookie."
 msgstr "Nessun cookie leggibile."
 
-#: includes/Admin/ScanPage.php:272
+#: includes/Admin/ScanPage.php:281
 msgid "Other sites contacted after consent"
 msgstr "Altri siti contattati dopo il consenso"
 
-#: includes/Admin/ScanPage.php:273
+#: includes/Admin/ScanPage.php:282
 msgid "Not recognised as a known service. If one of them tracks visitors, add a custom blocking rule for it."
 msgstr "Non riconosciuti come servizi noti. Se uno di questi traccia i visitatori, aggiungi per lui una regola di blocco personalizzata."
 
-#: includes/Admin/ScanPage.php:282
+#: includes/Admin/ScanPage.php:291
 msgid "Detected earlier, not found now"
 msgstr "Rilevati in passato, non trovati ora"
 
-#: includes/Admin/ScanPage.php:283
+#: includes/Admin/ScanPage.php:292
 msgid "These services were detected on some page in the past but not on the pages analysed. If the site no longer uses them, remove them from the banner."
 msgstr "Questi servizi sono stati rilevati in passato su qualche pagina, ma non nelle pagine analizzate. Se il sito non li usa più, rimuovili dal banner."
 
-#: includes/Admin/ScanPage.php:292
+#: includes/Admin/ScanPage.php:301
 #: includes/Admin/SettingsPage.php:425
 msgid "Remove"
 msgstr "Rimuovi"
@@ -948,8 +960,8 @@ msgid "Elementor › Settings › Performance"
 msgstr "Elementor › Impostazioni › Prestazioni"
 
 #: includes/Admin/SettingsPage.php:404
-msgid "Google Fonts is in use: until visitors accept the Preferences category, the site shows its fallback fonts. Loading the fonts from this site (from the theme, or with a local fonts plugin) removes the need for consent. If Elementor already loads them locally, the theme or another plugin still uses Google Fonts: run the site analysis to find where."
-msgstr "Google Fonts è in uso: finché i visitatori non accettano la categoria Preferenze, il sito mostra i caratteri di riserva. Caricando i font da questo sito (dal tema o con un plugin per i font locali) il consenso non serve più. Se Elementor li carica già in locale, è il tema o un altro plugin a usare ancora Google Fonts: esegui l'analisi del sito per scoprire dove."
+msgid "Google Fonts is in use: until visitors accept the Preferences category, the site shows its fallback fonts. Loading the fonts from this site through the theme or Elementor options removes the need for consent; plugins that rewrite the finished page to host the fonts may not see the blocked links, so check the result with the site analysis. If Elementor already loads them locally, the theme or another plugin still uses Google Fonts: run the site analysis to find where."
+msgstr "Google Fonts è in uso: finché i visitatori non accettano la categoria Preferenze, il sito mostra i caratteri di riserva. Caricando i font da questo sito con le opzioni del tema o di Elementor il consenso non serve più; i plugin che riscrivono la pagina finita per ospitare i font potrebbero non vedere i link bloccati, quindi verifica il risultato con l'analisi del sito. Se Elementor li carica già in locale, è il tema o un altro plugin a usare ancora Google Fonts: esegui l'analisi del sito per scoprire dove."
 
 #: includes/Admin/SettingsPage.php:453
 msgid "Paste tracking codes here (Google Analytics, Meta Pixel, Hotjar…). They are printed blocked and run only after the visitor accepts their category. This is the most reliable method."

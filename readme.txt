@@ -21,6 +21,11 @@ Banner e preferenze cookie con blocco reale degli script, Google Consent Mode v2
 
 Il plugin è lo strumento: classificare correttamente i servizi e scrivere la cookie policy resta compito del titolare del sito.
 
+== Upgrade Notice ==
+
+= 0.2.0 =
+Google Fonts diventa un servizio bloccato fino al consenso (categoria Preferenze). Sui siti che lo usano, alla prima visita dopo l'aggiornamento il servizio viene rilevato e il banner viene riproposto a tutti i visitatori; i siti che mostravano il banner "solo cookie tecnici" passano al banner completo, e chi non accetta le Preferenze vede i caratteri di riserva. Per evitarlo caricate i font in locale (Elementor › Impostazioni › Prestazioni) prima di aggiornare.
+
 == Changelog ==
 
 = 0.2.0 =
@@ -28,6 +33,7 @@ Il plugin è lo strumento: classificare correttamente i servizi e scrivere la co
 * Nuovo: Google Fonts bloccato fino al consenso alla categoria Preferenze, con suggerimento per caricare i font in locale.
 * Nuovo: link alla privacy policy nel banner, accanto alla cookie policy; avviso in bacheca se manca la cookie policy.
 * Nuovo: Elementor elencato tra i servizi necessari nella tabella cookie.
+* Attenzione: sui siti che usano Google Fonts il banner viene riproposto a tutti i visitatori (vedi Upgrade Notice).
 
 = 0.1.1 =
 * Prova del sistema di aggiornamento da GitHub; nessuna modifica di funzionamento.

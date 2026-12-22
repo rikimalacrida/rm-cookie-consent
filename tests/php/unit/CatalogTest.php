@@ -143,4 +143,10 @@ class CatalogTest extends TestCase {
 		$this->assertSame( 'YouTube', $this->catalog()->find( 'youtube' )['name'] );
 		$this->assertNull( $this->catalog()->find( 'nope' ) );
 	}
+
+	public function test_custom_rules_never_apply_to_inline_styles(): void {
+		$c = $this->catalog()->with_custom_rules( array( array( 'pattern' => 'facebook', 'category' => 'marketing' ) ) );
+		$this->assertNull( $c->match_style( '.elementor-social-icon-facebook{color:#3b5998}' ) );
+		$this->assertSame( 'custom:0', $c->match_link( 'https://connect.facebook.net/x.css' ) );
+	}
 }

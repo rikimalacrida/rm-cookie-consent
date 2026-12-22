@@ -114,7 +114,8 @@ final class Catalog {
 			if ( false === @preg_match( $regex, '' ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- invalid user regex is expected input.
 				continue;
 			}
-			foreach ( self::KINDS as $kind ) {
+			// Never on inline styles: a plain word (e.g. "facebook") would switch off whole stylesheets.
+			foreach ( array_diff( self::KINDS, array( 'style' ) ) as $kind ) {
 				$copy->rules[] = array( 'custom:' . $index, $kind, $regex );
 			}
 		}

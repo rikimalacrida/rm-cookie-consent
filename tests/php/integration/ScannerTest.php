@@ -157,4 +157,44 @@ class ScannerTest extends \WP_UnitTestCase {
 		$this->assertArrayNotHasKey( 'hotjar', Services::detected() );
 		$this->assertArrayNotHasKey( 'hotjar', array_column( Services::active(), 'key', 'key' ) );
 	}
+
+	public function test_nothing_analysed_offers_nothing_to_remove(): void {
+		update_option( 'rm_cc_detected', array( 'ga4' => array( 'first_seen' => 1, 'url' => home_url( '/' ) ) ) );
+		$report = Scanner::analyse( array( 'pages' => array(), 'skipped' => array( home_url( '/' ) ) ) );
+		$this->assertSame( array(), $report['pages'] );
+		$this->assertSame( array(), $report['stale'] );
+	}
+
+	public function test_only_services_first_seen_on_analysed_pages_can_be_stale(): void {
+		update_option(
+			'rm_cc_detected',
+			array(
+				'ga4'       => array( 'first_seen' => 1, 'url' => home_url( '/' ) ),
+				'mailchimp' => array( 'first_seen' => 1, 'url' => home_url( '/newsletter/' ) ),
+			)
+		);
+		$report = Scanner::analyse( array( 'pages' => array( $this->page() ) ) );
+		$this->assertSame( array( 'ga4' ), $report['stale'] );
+		$report = Scanner::analyse( array( 'pages' => array( $this->page() ), 'skipped' => array( home_url( '/x/' ) ) ) );
+		$this->assertSame( array(), $report['stale'], 'not when some page was skipped' );
+	}
+
+	public function test_a_host_is_a_problem_when_any_of_its_files_is_not_necessary(): void {
+		$report = Scanner::analyse(
+			array(
+				'pages' => array(
+					$this->page(
+						array(
+							'before' => array(
+								'https://www.google.com/recaptcha/api.js',
+								'https://www.google.com/pagead/1p-user-list/123/?random=1',
+							),
+						)
+					),
+				),
+			)
+		);
+		$hosts = $this->by( $report['before'], 'host' );
+		$this->assertTrue( $hosts['www.google.com']['problem'] );
+	}
 }

@@ -401,7 +401,7 @@ final class SettingsPage {
 				'<a href="' . esc_url( admin_url( 'admin.php?page=elementor-settings#tab-performance' ) ) . '">' . esc_html__( 'Elementor › Settings › Performance', 'rm-cookie-consent' ) . '</a>'
 			);
 		} else {
-			esc_html_e( 'Google Fonts is in use: until visitors accept the Preferences category, the site shows its fallback fonts. Loading the fonts from this site (from the theme, or with a local fonts plugin) removes the need for consent. If Elementor already loads them locally, the theme or another plugin still uses Google Fonts: run the site analysis to find where.', 'rm-cookie-consent' );
+			esc_html_e( 'Google Fonts is in use: until visitors accept the Preferences category, the site shows its fallback fonts. Loading the fonts from this site through the theme or Elementor options removes the need for consent; plugins that rewrite the finished page to host the fonts may not see the blocked links, so check the result with the site analysis. If Elementor already loads them locally, the theme or another plugin still uses Google Fonts: run the site analysis to find where.', 'rm-cookie-consent' );
 		}
 		echo '</p></div>';
 	}
