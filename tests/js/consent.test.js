@@ -387,3 +387,28 @@ test('stored consent loads google fonts at page load', () => {
   const env = load({ body, cookie: state({ cats: { preferences: 1, statistics: 0, marketing: 0 } }) });
   assert.strictEqual(env.d.getElementById('gf').getAttribute('href'), 'https://fonts.googleapis.com/css?family=Roboto');
 });
+
+test('scan mode "accept": everything runs, no banner, nothing stored or logged', () => {
+  const body =
+    '<script type="text/plain" data-rm-category="marketing" data-rm-service="meta_pixel">window.mktRan = true;</script>' +
+    '<link id="gf" rel="stylesheet" data-rm-href="https://fonts.googleapis.com/css?family=Roboto" data-rm-category="preferences" data-rm-service="google_fonts">';
+  const env = load({ body, config: { scan: 'accept' }, gpc: true });
+  assert.strictEqual(env.w.mktRan, true);
+  assert.ok(env.d.getElementById('gf').getAttribute('href'));
+  assert.strictEqual(visible(env.d.querySelector('[data-rm-view="banner"]')), false);
+  assert.strictEqual(readCookie(env.w), null);
+  assert.strictEqual(env.fetches.length, 0);
+  const update = env.w.dataLayer.filter((a) => a[0] === 'consent' && a[1] === 'update');
+  assert.strictEqual(update.length > 0, true, 'consent mode granted');
+});
+
+test('scan mode "deny": an earlier choice is ignored, placeholders shown, no banner', () => {
+  const body =
+    '<script type="text/plain" data-rm-category="statistics" data-rm-service="ga4">window.statsRan = true;</script>' +
+    '<iframe data-rm-src="https://www.youtube.com/embed/x" data-rm-category="marketing" data-rm-service="youtube"></iframe>';
+  const env = load({ body, config: { scan: 'deny' }, cookie: state({ cats: { preferences: 1, statistics: 1, marketing: 1 } }) });
+  assert.strictEqual(env.w.statsRan, undefined);
+  assert.ok(env.d.querySelector('.rm-cc-placeholder'));
+  assert.strictEqual(visible(env.d.querySelector('[data-rm-view="banner"]')), false);
+  assert.strictEqual(env.fetches.length, 0);
+});

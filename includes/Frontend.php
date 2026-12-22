@@ -121,6 +121,7 @@ final class Frontend {
 				'placeholderButton' => $texts['placeholder_button'],
 			),
 			'cookiesByCategory' => $cookies,
+			'scan'              => Context::scan_mode() ?? false,
 		);
 	}
 

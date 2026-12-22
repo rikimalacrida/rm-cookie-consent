@@ -38,6 +38,25 @@ final class Context {
 	}
 
 	/**
+	 * Site analysis mode of this request: 'deny' (as a visitor who has not chosen yet),
+	 * 'accept' (as one who accepted everything) or null. Only for administrators with
+	 * their own scan token, so a link cannot change what a visitor gets.
+	 */
+	public static function scan_mode(): ?string {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- the scan token is checked instead.
+		if ( ! isset( $_GET['rm_cc_scan'], $_GET['rm_cc_scan_mode'] ) ) {
+			return null;
+		}
+		$mode  = sanitize_key( wp_unslash( $_GET['rm_cc_scan_mode'] ) );
+		$token = sanitize_key( wp_unslash( $_GET['rm_cc_scan'] ) );
+		// phpcs:enable
+		if ( ! in_array( $mode, array( 'deny', 'accept' ), true ) || ! current_user_can( 'manage_options' ) ) {
+			return null;
+		}
+		return Scanner::valid_token( $token ) ? $mode : null;
+	}
+
+	/**
 	 * Elementor editor, its preview iframe, or its preview mode.
 	 */
 	public static function is_elementor_editing(): bool {

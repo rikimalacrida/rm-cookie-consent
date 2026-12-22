@@ -5,6 +5,13 @@
 	var CATS = ['preferences', 'statistics', 'marketing'];
 
 	function read() {
+		// Site analysis (administrators only): a fixed state, the stored choice is ignored.
+		if (c.scan === 'deny') {
+			return null;
+		}
+		if (c.scan === 'accept') {
+			return { v: 1, id: 'scan', rev: c.revision, snap: c.snapshot, ts: Math.floor(Date.now() / 1000), cats: { preferences: 1, statistics: 1, marketing: 1 } };
+		}
 		var name = (c.cookie || 'rm_consent') + '=';
 		var parts = d.cookie ? d.cookie.split('; ') : [];
 		for (var i = 0; i < parts.length; i++) {

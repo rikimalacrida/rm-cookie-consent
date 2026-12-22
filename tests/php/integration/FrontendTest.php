@@ -15,7 +15,7 @@ class FrontendTest extends \WP_UnitTestCase {
 	}
 
 	public function tear_down(): void {
-		unset( $_GET['elementor-preview'] );
+		unset( $_GET['elementor-preview'], $_GET['rm_cc_scan'], $_GET['rm_cc_scan_mode'] );
 		parent::tear_down();
 	}
 
@@ -142,6 +142,14 @@ class FrontendTest extends \WP_UnitTestCase {
 	public function test_unpublished_cookie_policy_page_is_not_linked(): void {
 		$this->save( array( 'policy_page_id' => $this->page( 'Cookie policy', 'draft' ) ) );
 		$this->assertStringNotContainsString( '>Cookie policy</a>', $this->footer() );
+	}
+
+	public function test_config_carries_the_scan_mode(): void {
+		$this->assertFalse( Frontend::config()['scan'] );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$_GET['rm_cc_scan']      = \RM\CookieConsent\Scanner::token();
+		$_GET['rm_cc_scan_mode'] = 'deny';
+		$this->assertSame( 'deny', Frontend::config()['scan'] );
 	}
 
 	public function test_floating_icon(): void {

@@ -6,10 +6,33 @@ use RM\CookieConsent\Context;
 class ContextTest extends \WP_UnitTestCase {
 
 	public function tear_down(): void {
-		unset( $_GET['elementor-preview'], $_GET['action'] );
+		unset( $_GET['elementor-preview'], $_GET['action'], $_GET['rm_cc_scan'], $_GET['rm_cc_scan_mode'] );
 		$_SERVER['REQUEST_METHOD'] = 'GET';
 		set_current_screen( 'front' );
 		parent::tear_down();
+	}
+
+	public function test_scan_mode_needs_an_administrator_and_their_token(): void {
+		$this->assertNull( Context::scan_mode() );
+		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		wp_set_current_user( $admin );
+		$token                     = \RM\CookieConsent\Scanner::token();
+		$_GET['rm_cc_scan']        = $token;
+		$_GET['rm_cc_scan_mode']   = 'accept';
+		$this->assertSame( 'accept', Context::scan_mode() );
+		$_GET['rm_cc_scan_mode'] = 'deny';
+		$this->assertSame( 'deny', Context::scan_mode() );
+		$_GET['rm_cc_scan_mode'] = 'other';
+		$this->assertNull( Context::scan_mode(), 'unknown mode' );
+		$_GET['rm_cc_scan_mode'] = 'accept';
+		$_GET['rm_cc_scan']      = 'wrong';
+		$this->assertNull( Context::scan_mode(), 'wrong token' );
+		$_GET['rm_cc_scan'] = $token;
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		$this->assertNull( Context::scan_mode(), 'not an administrator' );
+		$other = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		wp_set_current_user( $other );
+		$this->assertNull( Context::scan_mode(), "another administrator's token" );
 	}
 
 	public function test_true_on_front_page(): void {

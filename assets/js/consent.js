@@ -644,6 +644,15 @@
 
 	/* ---------- start ---------- */
 
+	if (c.scan) {
+		// Site analysis: no banner and no choice to store; 'accept' runs everything.
+		if (state) {
+			applyConsent();
+		} else {
+			updatePlaceholders();
+		}
+		return;
+	}
 	if (root) {
 		root.hidden = false;
 	}
