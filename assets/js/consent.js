@@ -314,6 +314,46 @@
 
 	/* ---------- banner and preferences ---------- */
 
+	/**
+	 * Space the open banner takes at the bottom of the viewport, for other fixed widgets
+	 * (e.g. the Accessibility Toolkit button): --rm-cc-banner-h on <html>, plus
+	 * rm-cc-at-left / rm-cc-at-right for the bottom corners it covers.
+	 */
+	var spaceObserver = null;
+	function bannerSpace() {
+		var h = d.documentElement;
+		var el = root && !root.hidden ? root.querySelector('[data-rm-view="banner"]:not([hidden]), [data-rm-view="info"]:not([hidden])') : null;
+		h.classList.remove('rm-cc-at-left', 'rm-cc-at-right');
+		if (!el) {
+			h.style.removeProperty('--rm-cc-banner-h');
+			return;
+		}
+		var r = el.getBoundingClientRect();
+		var vh = w.innerHeight || d.documentElement.clientHeight;
+		var vw = w.innerWidth || d.documentElement.clientWidth;
+		var space = r.height && vh - r.bottom <= 96 ? Math.max(0, Math.round(vh - r.top)) : 0;
+		h.style.setProperty('--rm-cc-banner-h', space + 'px');
+		if (space) {
+			if (r.left < vw / 2) { h.classList.add('rm-cc-at-left'); }
+			if (r.right > vw / 2) { h.classList.add('rm-cc-at-right'); }
+		}
+	}
+
+	function watchSpace(on) {
+		if (on) {
+			bannerSpace();
+			if (!spaceObserver && w.ResizeObserver && root) {
+				spaceObserver = new w.ResizeObserver(bannerSpace);
+				Array.prototype.forEach.call(root.querySelectorAll('[data-rm-view="banner"], [data-rm-view="info"]'), function (el) { spaceObserver.observe(el); });
+			}
+			w.addEventListener('resize', bannerSpace);
+		} else {
+			if (spaceObserver) { spaceObserver.disconnect(); spaceObserver = null; }
+			w.removeEventListener('resize', bannerSpace);
+			bannerSpace();
+		}
+	}
+
 	function showBanner() {
 		if (!root) {
 			return;
@@ -324,6 +364,7 @@
 		show('overlay', c.layout === 'modal');
 		root.classList.add('rm-cc-open');
 		d.documentElement.classList.add('rm-cc-open');
+		watchSpace(true);
 	}
 
 	function closeAll() {
@@ -335,6 +376,7 @@
 		});
 		root.classList.remove('rm-cc-open');
 		d.documentElement.classList.remove('rm-cc-open');
+		watchSpace(false);
 	}
 
 	function renderId() {

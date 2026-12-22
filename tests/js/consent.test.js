@@ -295,3 +295,27 @@ test('cookie attributes', () => {
   assert.match(written, /; SameSite=Lax/);
   assert.match(written, /; Secure/);
 });
+
+test('banner space exposed on html for other fixed widgets while the banner is open', () => {
+  const env = load({ bannerRect: { top: 560, left: 16, width: 420, height: 224 } });
+  const h = env.d.documentElement;
+  assert.ok(h.classList.contains('rm-cc-open'));
+  assert.strictEqual(h.style.getPropertyValue('--rm-cc-banner-h'), '240px', 'from the banner top to the viewport bottom');
+  assert.ok(h.classList.contains('rm-cc-at-left'));
+  assert.ok(!h.classList.contains('rm-cc-at-right'));
+  click(env.w, action(env, 'reject'));
+  assert.ok(!h.classList.contains('rm-cc-open'));
+  assert.strictEqual(h.style.getPropertyValue('--rm-cc-banner-h'), '');
+  assert.ok(!h.classList.contains('rm-cc-at-left'));
+});
+
+test('full-width bar covers both corners, a centred modal covers none', () => {
+  const bar = load({ bannerRect: { top: 700, left: 0, width: 1280, height: 100 } });
+  const hb = bar.d.documentElement;
+  assert.strictEqual(hb.style.getPropertyValue('--rm-cc-banner-h'), '100px');
+  assert.ok(hb.classList.contains('rm-cc-at-left') && hb.classList.contains('rm-cc-at-right'));
+  const modal = load({ bannerRect: { top: 250, left: 380, width: 520, height: 300 } });
+  const hm = modal.d.documentElement;
+  assert.strictEqual(hm.style.getPropertyValue('--rm-cc-banner-h'), '0px');
+  assert.ok(!hm.classList.contains('rm-cc-at-left') && !hm.classList.contains('rm-cc-at-right'));
+});

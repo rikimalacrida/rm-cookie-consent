@@ -64,6 +64,20 @@ function load(opts) {
       w.gtagCalls = [];
       if (opts.wpConsent) { w.wpConsentCalls = []; w.wp_set_consent = (cat, val) => w.wpConsentCalls.push([cat, val]); }
       w.HTMLElement.prototype.scrollIntoView = function () {};
+      if (opts.bannerRect) {
+        // jsdom has no layout: give the banner and info views a box (viewport 1280 x 800).
+        Object.defineProperty(w, 'innerWidth', { value: 1280, configurable: true });
+        Object.defineProperty(w, 'innerHeight', { value: 800, configurable: true });
+        const real = w.HTMLElement.prototype.getBoundingClientRect;
+        w.HTMLElement.prototype.getBoundingClientRect = function () {
+          const view = this.getAttribute('data-rm-view');
+          if (view === 'banner' || view === 'info') {
+            const r = opts.bannerRect;
+            return { top: r.top, left: r.left, width: r.width, height: r.height, right: r.left + r.width, bottom: r.top + r.height, x: r.left, y: r.top };
+          }
+          return real.call(this);
+        };
+      }
     }
   });
   const w = dom.window;
