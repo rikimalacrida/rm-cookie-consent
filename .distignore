@@ -19,3 +19,4 @@ phpunit-unit.xml.dist
 phpunit-integration.xml.dist
 *.zip
 elementor-pro*
+README.md
