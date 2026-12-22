@@ -142,7 +142,7 @@ final class Scanner {
 	}
 
 	/**
-	 * Classify cookie names: a known service, WordPress, this plugin or unknown.
+	 * Classify cookie names: a known service, WordPress core (source "core"), this plugin or unknown.
 	 *
 	 * @param array $names Cookie names.
 	 * @return array<int, array{name:string, service:string, service_name:string, category:string, source:string}>
@@ -177,7 +177,7 @@ final class Scanner {
 				$row['source']   = 'plugin';
 				$row['category'] = 'necessary';
 			} elseif ( preg_match( self::WORDPRESS_COOKIES, $name ) ) {
-				$row['source']   = 'WordPress';
+				$row['source']   = 'core';
 				$row['category'] = 'necessary';
 			} else {
 				foreach ( $patterns as $pattern ) {
@@ -233,13 +233,13 @@ final class Scanner {
 	/**
 	 * Valid http(s) addresses on another host.
 	 *
-	 * @param mixed  $list Addresses.
+	 * @param mixed  $urls Addresses.
 	 * @param string $home Site host.
 	 * @return string[]
 	 */
-	private static function external( $list, string $home ): array {
+	private static function external( $urls, string $home ): array {
 		$out = array();
-		foreach ( array_slice( (array) $list, 0, self::MAX_URLS ) as $url ) {
+		foreach ( array_slice( (array) $urls, 0, self::MAX_URLS ) as $url ) {
 			$url  = self::clean_url( $url );
 			$host = '' === $url ? '' : strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
 			if ( '' !== $host && strtolower( $home ) !== $host ) {

@@ -36,8 +36,8 @@ class ScannerTest extends \WP_UnitTestCase {
 		$this->assertSame( 'ga4', $cookies['_ga']['service'] );
 		$this->assertSame( 'statistics', $cookies['_ga_ABC123']['category'] );
 		$this->assertSame( 'hotjar', $cookies['_hjSession_12']['service'] );
-		$this->assertSame( 'wordpress', $cookies['wordpress_logged_in_abc']['source'] );
-		$this->assertSame( 'wordpress', $cookies['wp-settings-1']['source'] );
+		$this->assertSame( 'core', $cookies['wordpress_logged_in_abc']['source'] );
+		$this->assertSame( 'core', $cookies['wp-settings-1']['source'] );
 		$this->assertSame( 'plugin', $cookies['rm_consent']['source'] );
 		$this->assertSame( 'unknown', $cookies['foo_track']['source'] );
 		$this->assertSame( '', $cookies['foo_track']['category'] );
