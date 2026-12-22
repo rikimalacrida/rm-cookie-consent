@@ -18,7 +18,7 @@ db_up() {
 }
 web_up() {
   if ! curl -s -o /dev/null "http://localhost:$PORT/"; then
-    (cd "$WP_ENV_DIR" && nohup php -S "localhost:$PORT" router.php >"$WP_ENV_DIR/server-$PORT.log" 2>&1 &)
+    (cd "$WP_ENV_DIR" && nohup php -S "localhost:$PORT" -t wordpress router.php >"$WP_ENV_DIR/server-$PORT.log" 2>&1 &)
     sleep 1
   fi
 }
