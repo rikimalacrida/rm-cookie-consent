@@ -28,6 +28,7 @@ final class Frontend {
 		add_action( 'wp_footer', array( self::class, 'print_custom_body' ), 20 );
 		add_action( 'wp_enqueue_scripts', array( self::class, 'enqueue' ) );
 		add_filter( 'script_loader_tag', array( self::class, 'script_tag' ), 10, 2 );
+		add_filter( 'show_admin_bar', array( self::class, 'admin_bar' ), 99 );
 		foreach ( array( 'rocket_delay_js_exclusions', 'rocket_exclude_defer_js', 'rocket_exclude_js', 'rocket_exclude_inline_js', 'litespeed_optm_js_defer_exc', 'litespeed_optimize_js_excludes' ) as $filter ) {
 			add_filter( $filter, array( self::class, 'optimizer_exclusions' ) );
 		}
@@ -43,6 +44,16 @@ final class Frontend {
 		'data-cfasync'     => 'false',
 		'nowprocket'       => true,
 	);
+
+	/**
+	 * No admin bar in scan mode: the analysis must see the page as a visitor does (the bar
+	 * loads avatars from Gravatar, for example).
+	 *
+	 * @param mixed $show Default.
+	 */
+	public static function admin_bar( $show ): bool {
+		return null === Context::scan_mode() ? (bool) $show : false;
+	}
 
 	/**
 	 * Keep our scripts out of optimizers that delay, defer or combine scripts.

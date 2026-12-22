@@ -152,6 +152,14 @@ class FrontendTest extends \WP_UnitTestCase {
 		$this->assertSame( 'deny', Frontend::config()['scan'] );
 	}
 
+	public function test_no_admin_bar_in_scan_mode(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$this->assertTrue( apply_filters( 'show_admin_bar', true ) );
+		$_GET['rm_cc_scan']      = \RM\CookieConsent\Scanner::token();
+		$_GET['rm_cc_scan_mode'] = 'accept';
+		$this->assertFalse( apply_filters( 'show_admin_bar', true ), 'the analysis sees the page as a visitor does' );
+	}
+
 	public function test_floating_icon(): void {
 		$this->save( array( 'floating_icon' => true ) );
 		$this->assertStringContainsString( 'class="rm-cc-launcher"', $this->footer() );

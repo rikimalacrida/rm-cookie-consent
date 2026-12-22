@@ -31,6 +31,7 @@ final class Admin {
 		add_action( 'admin_enqueue_scripts', array( self::class, 'assets' ) );
 		add_action( 'admin_post_rm_cc_confirm_detected', array( self::class, 'handle_confirm_detected' ) );
 		add_action( 'admin_post_rm_cc_dismiss_detected', array( self::class, 'handle_dismiss_detected' ) );
+		add_action( 'admin_post_rm_cc_remove_detected', array( self::class, 'handle_remove_detected' ) );
 		add_action( 'admin_post_rm_cc_force_reconsent', array( self::class, 'handle_force_reconsent' ) );
 		add_action( 'admin_post_rm_cc_export_settings', array( self::class, 'handle_export' ) );
 		add_action( 'admin_post_rm_cc_import_settings', array( self::class, 'handle_import' ) );
@@ -43,6 +44,7 @@ final class Admin {
 	public static function menu(): void {
 		add_menu_page( __( 'Cookie Consent', 'rm-cookie-consent' ), __( 'Cookie Consent', 'rm-cookie-consent' ), self::CAP, 'rm-cc', array( SettingsPage::class, 'render' ), 'dashicons-shield', 81 );
 		add_submenu_page( 'rm-cc', __( 'Cookie Consent settings', 'rm-cookie-consent' ), __( 'Settings', 'rm-cookie-consent' ), self::CAP, 'rm-cc', array( SettingsPage::class, 'render' ) );
+		add_submenu_page( 'rm-cc', __( 'Site analysis', 'rm-cookie-consent' ), __( 'Site analysis', 'rm-cookie-consent' ), self::CAP, ScanPage::SLUG, array( ScanPage::class, 'render' ) );
 		do_action( 'rm_cc_admin_menu' );
 	}
 
@@ -114,6 +116,10 @@ final class Admin {
 		wp_enqueue_style( 'wp-color-picker' );
 		wp_enqueue_style( 'rm-cc-admin', RM_CC_URL . 'assets/admin/admin.css', array(), RM_CC_VERSION );
 		wp_enqueue_script( 'rm-cc-admin', RM_CC_URL . 'assets/admin/admin.js', array( 'wp-color-picker' ), RM_CC_VERSION, true );
+		if ( false !== strpos( $hook, ScanPage::SLUG ) ) {
+			wp_enqueue_script( 'rm-cc-scan', RM_CC_URL . 'assets/admin/scan.js', array(), RM_CC_VERSION, true );
+			wp_add_inline_script( 'rm-cc-scan', 'window.rmCcScan=' . wp_json_encode( ScanPage::script_data() ) . ';', 'before' );
+		}
 	}
 
 	/**
@@ -208,6 +214,15 @@ final class Admin {
 	private static function done( string $url ): void {
 		wp_safe_redirect( $url );
 		exit;
+	}
+
+	/**
+	 * Forget a detected service the analysis no longer finds.
+	 */
+	public static function handle_remove_detected(): void {
+		self::guard( 'rm_cc_remove_detected' );
+		Services::remove_detected( self::key_param() );
+		self::done( admin_url( 'admin.php?page=' . ScanPage::SLUG ) );
 	}
 
 	/**

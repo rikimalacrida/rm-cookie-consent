@@ -118,6 +118,17 @@ class ScannerTest extends \WP_UnitTestCase {
 		$this->assertSame( array(), $report['cookies'] );
 	}
 
+	public function test_skipped_pages_of_this_site_are_kept_in_the_report(): void {
+		$report = Scanner::analyse(
+			array(
+				'pages'   => array(),
+				'cookies' => array(),
+				'skipped' => array( home_url( '/chiuso/' ), 'https://evil.example/' ),
+			)
+		);
+		$this->assertSame( array( home_url( '/chiuso/' ) ), $report['skipped'] );
+	}
+
 	public function test_detected_services_not_found_any_more_are_listed_as_stale(): void {
 		Services::record_detected( array( 'hotjar', 'ga4' ), home_url( '/' ) );
 		$report = Scanner::analyse(
