@@ -8,16 +8,16 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-22T09:30:24+00:00\n"
-"Project-Id-Version: Cookie Consent 0.1.0\n"
+"POT-Creation-Date: 2026-12-22T14:06:36+00:00\n"
+"Project-Id-Version: Cookie Consent 0.1.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/rm-cookie-consent\n"
 "X-Domain: rm-cookie-consent\n"
 "X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
 #: rm-cookie-consent.php:3
-#: includes/Admin/Admin.php:43
-#: includes/Admin/SettingsPage.php:73
+#: includes/Admin/Admin.php:45
+#: includes/Admin/SettingsPage.php:74
 msgid "Cookie Consent"
 msgstr ""
 
@@ -31,173 +31,204 @@ msgstr ""
 msgid "RM"
 msgstr ""
 
-#: data/services.php:27
-#: data/services.php:70
+#: data/services.php:28
 #: data/services.php:71
+#: data/services.php:72
 msgid "3 months"
 msgstr ""
 
-#: data/services.php:27
+#: data/services.php:28
 msgid "Measures ad conversions."
 msgstr ""
 
-#: data/services.php:28
-#: data/services.php:128
+#: data/services.php:29
+#: data/services.php:129
 msgid "13 months"
 msgstr ""
 
-#: data/services.php:28
+#: data/services.php:29
 msgid "Shows and measures personalised ads (doubleclick.net)."
 msgstr ""
 
-#: data/services.php:41
 #: data/services.php:42
-#: data/services.php:155
+#: data/services.php:43
+#: data/services.php:180
 msgid "2 years"
 msgstr ""
 
-#: data/services.php:41
+#: data/services.php:42
 msgid "Distinguishes visitors for statistics."
 msgstr ""
 
-#: data/services.php:42
+#: data/services.php:43
 msgid "Keeps the state of the statistics session."
 msgstr ""
 
-#: data/services.php:56
+#: data/services.php:57
 msgid "1 minute"
 msgstr ""
 
-#: data/services.php:56
+#: data/services.php:57
 msgid "Limits the rate of requests from tags."
 msgstr ""
 
-#: data/services.php:70
+#: data/services.php:71
 msgid "Identifies the browser to show and measure ads."
 msgstr ""
 
-#: data/services.php:71
+#: data/services.php:72
 msgid "Shows and measures ads (facebook.com)."
 msgstr ""
 
-#: data/services.php:84
-#: data/services.php:98
-#: data/services.php:114
-#: data/services.php:195
+#: data/services.php:85
+#: data/services.php:99
+#: data/services.php:115
+#: data/services.php:220
 msgid "1 year"
 msgstr ""
 
-#: data/services.php:84
+#: data/services.php:85
 msgid "Keeps the visitor identifier for session recordings."
 msgstr ""
 
-#: data/services.php:85
+#: data/services.php:86
 msgid "1 day"
 msgstr ""
 
-#: data/services.php:85
+#: data/services.php:86
 msgid "Groups page views into one session recording."
 msgstr ""
 
-#: data/services.php:98
+#: data/services.php:99
 msgid "Identifies the visitor across sessions."
 msgstr ""
 
-#: data/services.php:99
+#: data/services.php:100
 msgid "30 minutes"
 msgstr ""
 
-#: data/services.php:99
+#: data/services.php:100
 msgid "Keeps data of the current session."
 msgstr ""
 
-#: data/services.php:113
+#: data/services.php:114
 msgid "30 days"
 msgstr ""
 
-#: data/services.php:113
+#: data/services.php:114
 msgid "Measures conversions from LinkedIn ads."
 msgstr ""
 
-#: data/services.php:114
+#: data/services.php:115
 msgid "Identifies the browser (linkedin.com)."
 msgstr ""
 
-#: data/services.php:128
+#: data/services.php:129
 msgid "Measures and improves TikTok ads."
 msgstr ""
 
-#: data/services.php:141
+#: data/services.php:137
+msgid "No cookies, but each visit sends the visitor's IP address to Google. Better: load the fonts from your own site (Elementor: Settings › Performance › Load Google Fonts locally)."
+msgstr ""
+
+#: data/services.php:138
+msgid "Loads the fonts from Google servers: no cookies, but the visitor's IP address reaches Google."
+msgstr ""
+
+#: data/services.php:153
+#: includes/Services.php:119
+msgid "Until deleted (browser storage)"
+msgstr ""
+
+#: data/services.php:153
+msgid "Remembers which popups were shown and how often (local and session storage, not a cookie)."
+msgstr ""
+
+#: data/services.php:166
 msgid "Session"
 msgstr ""
 
-#: data/services.php:141
+#: data/services.php:166
 msgid "Counts video views."
 msgstr ""
 
-#: data/services.php:142
-#: data/services.php:168
-#: data/services.php:182
+#: data/services.php:167
+#: data/services.php:193
+#: data/services.php:207
 msgid "6 months"
 msgstr ""
 
-#: data/services.php:142
+#: data/services.php:167
 msgid "Estimates bandwidth and personalises recommendations."
 msgstr ""
 
-#: data/services.php:155
+#: data/services.php:180
 msgid "Collects statistics on video views."
 msgstr ""
 
-#: data/services.php:168
+#: data/services.php:193
 msgid "Remembers map preferences (google.com)."
 msgstr ""
 
-#: data/services.php:176
+#: data/services.php:201
 msgid "Protects forms from spam. Treated as necessary: check this with whoever handles the legal side of the site."
 msgstr ""
 
-#: data/services.php:182
+#: data/services.php:207
 msgid "Distinguishes people from bots."
 msgstr ""
 
-#: data/services.php:195
+#: data/services.php:220
 msgid "Recognises the visitor in Mailchimp forms."
 msgstr ""
 
-#: includes/Admin/Admin.php:44
+#: includes/Admin/Admin.php:46
 msgid "Cookie Consent settings"
 msgstr ""
 
-#: includes/Admin/Admin.php:44
-#: includes/Admin/Admin.php:79
+#: includes/Admin/Admin.php:46
+#: includes/Admin/Admin.php:84
 msgid "Settings"
 msgstr ""
 
-#: includes/Admin/Admin.php:136
+#: includes/Admin/Admin.php:47
+#: includes/Admin/ScanPage.php:111
+msgid "Site analysis"
+msgstr ""
+
+#: includes/Admin/Admin.php:146
+#: includes/Admin/Admin.php:171
 msgid "Cookie Consent:"
 msgstr ""
 
 #. translators: %s: service name, e.g. YouTube.
-#: includes/Admin/Admin.php:138
+#: includes/Admin/Admin.php:148
 #, php-format
 msgid "detected %s. Check its category."
 msgstr ""
 
-#: includes/Admin/Admin.php:140
+#: includes/Admin/Admin.php:150
 msgid "Review services"
 msgstr ""
 
-#: includes/Admin/Admin.php:142
+#: includes/Admin/Admin.php:152
 msgid "Dismiss"
 msgstr ""
 
-#: includes/Admin/Admin.php:166
+#: includes/Admin/Admin.php:172
+msgid "no published cookie policy page is chosen, so the banner does not link to it. The cookie banner must link to the full cookie policy."
+msgstr ""
+
+#: includes/Admin/Admin.php:174
+msgid "Choose the page"
+msgstr ""
+
+#: includes/Admin/Admin.php:197
 #: includes/Admin/LogPage.php:44
 msgid "You are not allowed to do this."
 msgstr ""
 
-#: includes/Admin/Admin.php:251
+#: includes/Admin/Admin.php:291
 msgid "This file is not a Cookie Consent settings export."
 msgstr ""
 
@@ -314,13 +345,13 @@ msgid "Download JSON"
 msgstr ""
 
 #: includes/Admin/LogTable.php:92
-#: includes/Admin/SettingsPage.php:25
+#: includes/Admin/SettingsPage.php:26
 msgid "Banner"
 msgstr ""
 
 #: includes/Admin/LogTable.php:93
-#: includes/Admin/SettingsPage.php:49
-#: includes/Settings.php:104
+#: includes/Admin/SettingsPage.php:50
+#: includes/Settings.php:105
 msgid "Preferences"
 msgstr ""
 
@@ -340,511 +371,734 @@ msgstr ""
 msgid "No consent records in this period."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:26
-msgid "Design"
+#: includes/Admin/ScanPage.php:32
+msgid "Home page"
+msgstr ""
+
+#. translators: 1: page number, 2: number of pages, 3: page address.
+#: includes/Admin/ScanPage.php:93
+#, php-format
+msgid "Page %1$d of %2$d: %3$s"
+msgstr ""
+
+#: includes/Admin/ScanPage.php:94
+msgid "as a visitor who has not chosen yet"
+msgstr ""
+
+#: includes/Admin/ScanPage.php:95
+msgid "as a visitor who accepted everything"
+msgstr ""
+
+#: includes/Admin/ScanPage.php:96
+msgid "Saving the report…"
+msgstr ""
+
+#: includes/Admin/ScanPage.php:97
+msgid "Choose at least one page."
+msgstr ""
+
+#: includes/Admin/ScanPage.php:98
+msgid "The analysis could not be saved. Reload the page and try again."
+msgstr ""
+
+#: includes/Admin/ScanPage.php:99
+msgid "Only addresses of this site can be analysed."
+msgstr ""
+
+#: includes/Admin/ScanPage.php:112
+msgid "The analysis opens the chosen pages in this browser twice: as a visitor who has not chosen yet, and as one who accepted everything. It lists the services found (they are added to the banner), the external files loaded before consent, and the cookies the pages create."
+msgstr ""
+
+#: includes/Admin/ScanPage.php:114
+#: includes/Admin/ScanPage.php:115
+msgid "Pages to analyse"
+msgstr ""
+
+#: includes/Admin/ScanPage.php:126
+msgid "Other addresses of this site (one per line)"
+msgstr ""
+
+#: includes/Admin/ScanPage.php:127
+msgid "Analyse the site"
+msgstr ""
+
+#: includes/Admin/ScanPage.php:130
+msgid "Limits: only the chosen pages are analysed; cookies of other domains and cookies hidden from scripts (HttpOnly) cannot be read; a service that starts only after a click or a form may not show up."
+msgstr ""
+
+#: includes/Admin/ScanPage.php:163
+msgid "Last analysis"
+msgstr ""
+
+#. translators: 1: date and time, 2: number of pages.
+#: includes/Admin/ScanPage.php:169
+#, php-format
+msgid "%1$s, %2$d page."
+msgid_plural "%1$s, %2$d pages."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: list of page paths.
+#: includes/Admin/ScanPage.php:179
+#, php-format
+msgid "Not analysed, because they cannot be opened inside the analysis (a security setting forbids frames): %s"
+msgstr ""
+
+#: includes/Admin/ScanPage.php:185
+msgid "On the pages analysed the site only uses technical cookies and loads nothing from other sites before consent."
+msgstr ""
+
+#. translators: %d: number of services.
+#: includes/Admin/ScanPage.php:191
+#, php-format
+msgid "%d service needs consent and is now in the banner."
+msgid_plural "%d services need consent and are now in the banner."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of sites.
+#: includes/Admin/ScanPage.php:195
+#, php-format
+msgid "%d external site is contacted before consent."
+msgid_plural "%d external sites are contacted before consent."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of cookies.
+#: includes/Admin/ScanPage.php:199
+#, php-format
+msgid "%d cookie is unknown: check what sets it."
+msgid_plural "%d cookies are unknown: check what sets them."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Admin/ScanPage.php:202
+msgid "Cookies of known services were found."
+msgstr ""
+
+#: includes/Admin/ScanPage.php:208
+msgid "Services found"
+msgstr ""
+
+#: includes/Admin/ScanPage.php:211
+#: includes/Admin/ScanPage.php:227
+#: includes/Admin/SettingsPage.php:319
+msgid "Service"
+msgstr ""
+
+#: includes/Admin/ScanPage.php:211
+#: includes/Admin/ScanPage.php:227
+#: includes/Admin/ScanPage.php:252
+#: includes/Admin/SettingsPage.php:319
+#: includes/Admin/SettingsPage.php:366
+#: includes/Admin/SettingsPage.php:438
+#: includes/Admin/SettingsPage.php:499
+msgid "Category"
+msgstr ""
+
+#: includes/Admin/ScanPage.php:211
+#: includes/Admin/ScanPage.php:227
+msgid "Pages"
+msgstr ""
+
+#: includes/Admin/ScanPage.php:220
+msgid "No known service found."
+msgstr ""
+
+#: includes/Admin/ScanPage.php:223
+msgid "Loaded from other sites before consent"
+msgstr ""
+
+#: includes/Admin/ScanPage.php:225
+msgid "Before the visitor chooses, the pages contacted these sites. Necessary services are fine; for the others the visitor's IP address reaches the site without consent: remove them, load the files from this site, or add a custom blocking rule."
+msgstr ""
+
+#: includes/Admin/ScanPage.php:227
+msgid "Site"
+msgstr ""
+
+#: includes/Admin/ScanPage.php:232
+#: includes/Admin/ScanPage.php:249
+msgid "Unknown"
+msgstr ""
+
+#: includes/Admin/ScanPage.php:241
+msgid "Nothing: before consent the pages only load files from this site."
+msgstr ""
+
+#: includes/Admin/ScanPage.php:244
+msgid "Cookies found in the browser"
+msgstr ""
+
+#: includes/Admin/ScanPage.php:247
+msgid "Cookie Consent (your choice)"
+msgstr ""
+
+#: includes/Admin/ScanPage.php:248
+msgid "WordPress (technical)"
+msgstr ""
+
+#: includes/Admin/ScanPage.php:252
+msgid "Cookie"
+msgstr ""
+
+#: includes/Admin/ScanPage.php:252
+msgid "Set by"
+msgstr ""
+
+#: includes/Admin/ScanPage.php:265
+msgid "Unknown cookies: find the plugin or code that sets them. If they track visitors, block that code with a custom rule or move it to the custom scripts; if they are technical, add them to the cookie table under Advanced."
+msgstr ""
+
+#: includes/Admin/ScanPage.php:268
+msgid "No readable cookie."
+msgstr ""
+
+#: includes/Admin/ScanPage.php:272
+msgid "Other sites contacted after consent"
+msgstr ""
+
+#: includes/Admin/ScanPage.php:273
+msgid "Not recognised as a known service. If one of them tracks visitors, add a custom blocking rule for it."
+msgstr ""
+
+#: includes/Admin/ScanPage.php:282
+msgid "Detected earlier, not found now"
+msgstr ""
+
+#: includes/Admin/ScanPage.php:283
+msgid "These services were detected on some page in the past but not on the pages analysed. If the site no longer uses them, remove them from the banner."
+msgstr ""
+
+#: includes/Admin/ScanPage.php:292
+#: includes/Admin/SettingsPage.php:425
+msgid "Remove"
 msgstr ""
 
 #: includes/Admin/SettingsPage.php:27
-msgid "Services"
+msgid "Design"
 msgstr ""
 
 #: includes/Admin/SettingsPage.php:28
-msgid "Custom scripts"
+msgid "Services"
 msgstr ""
 
 #: includes/Admin/SettingsPage.php:29
-msgid "Advanced"
+msgid "Custom scripts"
 msgstr ""
 
 #: includes/Admin/SettingsPage.php:30
+msgid "Advanced"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:31
 msgid "Tools"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:48
-#: includes/Settings.php:102
+#: includes/Admin/SettingsPage.php:49
+#: includes/Settings.php:103
 msgid "Necessary"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:50
-#: includes/Settings.php:106
+#: includes/Admin/SettingsPage.php:51
+#: includes/Settings.php:107
 msgid "Statistics"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:51
-#: includes/Settings.php:108
+#: includes/Admin/SettingsPage.php:52
+#: includes/Settings.php:109
 msgid "Marketing"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:82
+#: includes/Admin/SettingsPage.php:83
 msgid "These settings are managed by the agency that built the site and cannot be changed here."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:108
+#: includes/Admin/SettingsPage.php:109
 msgid "Service confirmed."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:109
+#: includes/Admin/SettingsPage.php:110
 msgid "Done: every visitor will be asked for consent again."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:110
+#: includes/Admin/SettingsPage.php:111
 msgid "Settings imported."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:111
+#: includes/Admin/SettingsPage.php:112
 msgid "Import failed: the file is not a valid Cookie Consent export."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:143
+#: includes/Admin/SettingsPage.php:144
 msgid "Layout"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:148
+#: includes/Admin/SettingsPage.php:149
 msgid "Box in the corner"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:149
+#: includes/Admin/SettingsPage.php:150
 msgid "Bar at the bottom"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:150
+#: includes/Admin/SettingsPage.php:151
 msgid "Centered window"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:157
+#: includes/Admin/SettingsPage.php:158
 msgid "Corner"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:162
+#: includes/Admin/SettingsPage.php:163
 msgid "Bottom left"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:163
+#: includes/Admin/SettingsPage.php:164
 msgid "Bottom right"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:165
+#: includes/Admin/SettingsPage.php:166
 msgid "For the box and the floating icon."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:171
+#: includes/Admin/SettingsPage.php:172
 msgid "Close button"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:173
+#: includes/Admin/SettingsPage.php:174
 msgid "Show the X (it counts as rejecting)"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:177
+#: includes/Admin/SettingsPage.php:178
 msgid "Floating icon"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:179
+#: includes/Admin/SettingsPage.php:180
 msgid "Show an icon that reopens the preferences"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:179
+#: includes/Admin/SettingsPage.php:180
 msgid "Any link to #preferenze-cookie or element with the class rm-open-cookie-preferences also reopens them."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:183
+#: includes/Admin/SettingsPage.php:184
 msgid "Cookie policy page"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:189
-msgid "Texts"
-msgstr ""
-
-#: includes/Admin/SettingsPage.php:191
-msgid "Banner title"
-msgstr ""
-
+#. translators: %s: link to the privacy policy page.
 #: includes/Admin/SettingsPage.php:192
-msgid "Banner text"
+#, php-format
+msgid "The banner also links the privacy policy chosen in Settings › Privacy: %s"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:193
-msgid "Accept button"
-msgstr ""
-
-#: includes/Admin/SettingsPage.php:194
-msgid "Reject button"
-msgstr ""
-
-#: includes/Admin/SettingsPage.php:195
-msgid "Customize link"
-msgstr ""
-
-#: includes/Admin/SettingsPage.php:196
-msgid "Close button (screen readers)"
-msgstr ""
-
-#: includes/Admin/SettingsPage.php:197
-msgid "Policy link"
-msgstr ""
-
+#. translators: %s: "Settings › Privacy" link.
 #: includes/Admin/SettingsPage.php:198
-msgid "Text when only technical cookies are used"
+#, php-format
+msgid "To link the privacy policy too, publish it and choose it in %s."
 msgstr ""
 
 #: includes/Admin/SettingsPage.php:199
-msgid "\"Got it\" button"
-msgstr ""
-
-#: includes/Admin/SettingsPage.php:200
-msgid "Preferences title"
-msgstr ""
-
-#: includes/Admin/SettingsPage.php:201
-msgid "Preferences text"
-msgstr ""
-
-#: includes/Admin/SettingsPage.php:202
-msgid "Accept all button"
-msgstr ""
-
-#: includes/Admin/SettingsPage.php:203
-msgid "Reject all button"
-msgstr ""
-
-#: includes/Admin/SettingsPage.php:204
-msgid "Save button"
-msgstr ""
-
-#: includes/Admin/SettingsPage.php:205
-msgid "\"Always active\" label"
+msgid "Settings › Privacy"
 msgstr ""
 
 #: includes/Admin/SettingsPage.php:206
+msgid "Texts"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:208
+msgid "Banner title"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:209
+msgid "Banner text"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:210
+msgid "Accept button"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:211
+msgid "Reject button"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:212
+msgid "Customize link"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:213
+msgid "Close button (screen readers)"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:214
+msgid "Cookie policy link"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:215
+msgid "Privacy policy link"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:216
+msgid "Text when only technical cookies are used"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:217
+msgid "\"Got it\" button"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:218
+msgid "Preferences title"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:219
+msgid "Preferences text"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:220
+msgid "Accept all button"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:221
+msgid "Reject all button"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:222
+msgid "Save button"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:223
+msgid "\"Always active\" label"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:224
 msgid "\"Services\" label"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:207
+#: includes/Admin/SettingsPage.php:225
 msgid "Consent ID label"
 msgstr ""
 
 #. translators: %s is shown literally: it marks where the service name goes.
-#: includes/Admin/SettingsPage.php:209
+#: includes/Admin/SettingsPage.php:227
 #, php-format
 msgid "Placeholder text (%s = service)"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:210
+#: includes/Admin/SettingsPage.php:228
 msgid "Placeholder button"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:211
+#: includes/Admin/SettingsPage.php:229
 msgid "Necessary: title"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:212
+#: includes/Admin/SettingsPage.php:230
 msgid "Necessary: description"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:213
+#: includes/Admin/SettingsPage.php:231
 msgid "Preferences: title"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:214
+#: includes/Admin/SettingsPage.php:232
 msgid "Preferences: description"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:215
+#: includes/Admin/SettingsPage.php:233
 msgid "Statistics: title"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:216
+#: includes/Admin/SettingsPage.php:234
 msgid "Statistics: description"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:217
+#: includes/Admin/SettingsPage.php:235
 msgid "Marketing: title"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:218
+#: includes/Admin/SettingsPage.php:236
 msgid "Marketing: description"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:226
+#: includes/Admin/SettingsPage.php:244
 msgid "Allowed: links, bold, italics."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:243
+#: includes/Admin/SettingsPage.php:261
 msgid "Main color (buttons)"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:244
+#: includes/Admin/SettingsPage.php:262
 msgid "Button text"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:245
+#: includes/Admin/SettingsPage.php:263
 #: includes/Elementor/CookieTableWidget.php:110
 #: includes/Elementor/CookieTableWidget.php:142
 #: includes/Elementor/PreferencesButtonWidget.php:126
 msgid "Background"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:246
+#: includes/Admin/SettingsPage.php:264
 #: includes/Elementor/PreferencesButtonWidget.php:66
 msgid "Text"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:247
+#: includes/Admin/SettingsPage.php:265
 msgid "Border"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:259
+#: includes/Admin/SettingsPage.php:277
 msgid "Corner radius (px)"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:260
+#: includes/Admin/SettingsPage.php:278
 msgid "Text size (px)"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:261
+#: includes/Admin/SettingsPage.php:279
 msgid "Box width (px)"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:262
+#: includes/Admin/SettingsPage.php:280
 msgid "Stacking order (z-index)"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:274
+#: includes/Admin/SettingsPage.php:292
 msgid "Font"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:276
+#: includes/Admin/SettingsPage.php:294
 msgid "\"inherit\" uses the site font."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:281
+#: includes/Admin/SettingsPage.php:299
 msgid "Elementor colors"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:283
+#: includes/Admin/SettingsPage.php:301
 msgid "Use the Elementor global colors (primary, text) when available"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:298
+#: includes/Admin/SettingsPage.php:316
 msgid "Every service in this list is blocked until the visitor consents, even if it is not active. Activate the services the site uses so they appear in the preferences and in the cookie table."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:300
-#: includes/Admin/SettingsPage.php:332
+#: includes/Admin/SettingsPage.php:319
+#: includes/Admin/SettingsPage.php:354
 msgid "Active"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:300
-msgid "Service"
-msgstr ""
-
-#: includes/Admin/SettingsPage.php:300
-#: includes/Admin/SettingsPage.php:344
-#: includes/Admin/SettingsPage.php:393
-#: includes/Admin/SettingsPage.php:454
-msgid "Category"
-msgstr ""
-
-#: includes/Admin/SettingsPage.php:300
+#: includes/Admin/SettingsPage.php:319
 msgid "Status"
 msgstr ""
 
 #. translators: %s: service name.
-#: includes/Admin/SettingsPage.php:314
+#: includes/Admin/SettingsPage.php:336
 #, php-format
 msgid "Category of %s"
 msgstr ""
 
 #. translators: 1: date, 2: page URL.
-#: includes/Admin/SettingsPage.php:323
+#: includes/Admin/SettingsPage.php:345
 #, php-format
 msgid "Detected on %1$s at %2$s"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:329
+#: includes/Admin/SettingsPage.php:351
 msgid "Confirm"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:334
+#: includes/Admin/SettingsPage.php:356
 msgid "Blocked if found"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:340
+#: includes/Admin/SettingsPage.php:362
 msgid "Custom blocking rules"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:341
+#: includes/Admin/SettingsPage.php:363
 msgid "For trackers that are not in the list: a domain or a piece of code (or a regular expression starting with re:). Matching scripts and iframes are blocked like the services above."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:344
-#: includes/Admin/SettingsPage.php:374
+#: includes/Admin/SettingsPage.php:366
+#: includes/Admin/SettingsPage.php:419
 msgid "Label"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:344
-#: includes/Admin/SettingsPage.php:375
+#: includes/Admin/SettingsPage.php:366
+#: includes/Admin/SettingsPage.php:420
 msgid "Domain or code"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:360
+#: includes/Admin/SettingsPage.php:382
 msgid "Add rule"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:380
-msgid "Remove"
+#. translators: %s: link to the Elementor performance settings.
+#: includes/Admin/SettingsPage.php:400
+#, php-format
+msgid "Google Fonts is in use: until visitors accept the Preferences category, the site shows its fallback fonts. Elementor can load the fonts from this site instead, so they always show and Google receives no data: turn on \"Load Google Fonts Locally\" in %s, then run the site analysis again."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:408
-msgid "Paste tracking codes here (Google Analytics, Meta Pixel, Hotjar…). They are printed blocked and run only after the visitor accepts their category. This is the most reliable method."
+#: includes/Admin/SettingsPage.php:401
+msgid "Elementor › Settings › Performance"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:410
-msgid "Your account cannot edit code (unfiltered_html). You can change names and categories only."
-msgstr ""
-
-#: includes/Admin/SettingsPage.php:432
-msgid "Add service"
+#: includes/Admin/SettingsPage.php:404
+msgid "Google Fonts is in use: until visitors accept the Preferences category, the site shows its fallback fonts. Loading the fonts from this site (from the theme, or with a local fonts plugin) removes the need for consent. If Elementor already loads them locally, the theme or another plugin still uses Google Fonts: run the site analysis to find where."
 msgstr ""
 
 #: includes/Admin/SettingsPage.php:453
-#: includes/CookieTable.php:67
+msgid "Paste tracking codes here (Google Analytics, Meta Pixel, Hotjar…). They are printed blocked and run only after the visitor accepts their category. This is the most reliable method."
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:455
+msgid "Your account cannot edit code (unfiltered_html). You can change names and categories only."
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:477
+msgid "Add service"
+msgstr ""
+
+#: includes/Admin/SettingsPage.php:498
+#: includes/CookieTable.php:78
 msgid "Name"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:457
+#: includes/Admin/SettingsPage.php:502
 msgid "Code for <head>"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:458
+#: includes/Admin/SettingsPage.php:503
 msgid "Code for the end of <body>"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:459
+#: includes/Admin/SettingsPage.php:504
 msgid "Cookies it sets"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:459
+#: includes/Admin/SettingsPage.php:504
 msgid "One per line: name | duration | purpose"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:461
+#: includes/Admin/SettingsPage.php:506
 msgid "Remove service"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:472
+#: includes/Admin/SettingsPage.php:517
 msgid "Consent duration (days)"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:474
+#: includes/Admin/SettingsPage.php:519
 msgid "Default 180 (6 months). Maximum 365."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:479
+#: includes/Admin/SettingsPage.php:524
 msgid "Google Consent Mode v2"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:481
+#: includes/Admin/SettingsPage.php:526
 msgid "Send the consent state to Google tags"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:483
+#: includes/Admin/SettingsPage.php:528
 msgid "ads_data_redaction"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:485
+#: includes/Admin/SettingsPage.php:530
 msgid "url_passthrough"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:489
+#: includes/Admin/SettingsPage.php:534
 msgid "Google Tag Manager"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:494
+#: includes/Admin/SettingsPage.php:539
 msgid "Load GTM only after consent to statistics"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:495
+#: includes/Admin/SettingsPage.php:540
 msgid "Load GTM always: tags follow Consent Mode"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:497
+#: includes/Admin/SettingsPage.php:542
 msgid "The second option needs Consent Mode and tags configured for it in GTM."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:503
+#: includes/Admin/SettingsPage.php:548
 msgid "Global Privacy Control"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:505
+#: includes/Admin/SettingsPage.php:550
 msgid "Respect the GPC browser signal (marketing starts rejected)"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:509
+#: includes/Admin/SettingsPage.php:554
 msgid "Automatic blocking"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:511
+#: includes/Admin/SettingsPage.php:556
 msgid "Block known services wherever they were added (Elementor, widgets, other plugins, theme)"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:511
+#: includes/Admin/SettingsPage.php:556
 msgid "Add data-rm-ignore to a script to exclude it."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:517
+#: includes/Admin/SettingsPage.php:562
 msgid "Consent log and data"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:519
+#: includes/Admin/SettingsPage.php:564
 msgid "Keep consent records for (months)"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:526
+#: includes/Admin/SettingsPage.php:571
 msgid "Uninstall"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:528
+#: includes/Admin/SettingsPage.php:573
 msgid "Delete settings, consent log and snapshots when the plugin is deleted"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:544
+#: includes/Admin/SettingsPage.php:589
 msgid "Ask again"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:545
+#: includes/Admin/SettingsPage.php:590
 msgid "Shows the banner again to every visitor, for example after changing the cookie policy."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:552
+#: includes/Admin/SettingsPage.php:597
 msgid "Request consent again from everyone"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:561
+#: includes/Admin/SettingsPage.php:606
 msgid "Export settings"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:562
+#: includes/Admin/SettingsPage.php:607
 msgid "Download a JSON file with every setting, to reuse it on another site. The consent log is not included."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:563
+#: includes/Admin/SettingsPage.php:608
 msgid "Download settings"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:564
+#: includes/Admin/SettingsPage.php:609
 msgid "Import settings"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:568
+#: includes/Admin/SettingsPage.php:613
 msgid "Settings file (.json)"
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:570
+#: includes/Admin/SettingsPage.php:615
 msgid "Settings managed by the agency are not imported."
 msgstr ""
 
-#: includes/Admin/SettingsPage.php:572
+#: includes/Admin/SettingsPage.php:617
 msgid "Import"
 msgstr ""
 
@@ -860,19 +1114,19 @@ msgid_plural "%d days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/CookieTable.php:60
+#: includes/CookieTable.php:71
 msgid "This site only uses technical cookies."
 msgstr ""
 
-#: includes/CookieTable.php:67
+#: includes/CookieTable.php:78
 msgid "Provider"
 msgstr ""
 
-#: includes/CookieTable.php:67
+#: includes/CookieTable.php:78
 msgid "Purpose"
 msgstr ""
 
-#: includes/CookieTable.php:67
+#: includes/CookieTable.php:78
 msgid "Duration"
 msgstr ""
 
@@ -916,7 +1170,7 @@ msgid "Button"
 msgstr ""
 
 #: includes/Elementor/PreferencesButtonWidget.php:68
-#: includes/Settings.php:91
+#: includes/Settings.php:92
 #: includes/Shortcodes.php:40
 msgid "Cookie preferences"
 msgstr ""
@@ -953,8 +1207,17 @@ msgstr ""
 msgid "Border radius"
 msgstr ""
 
-#: includes/Frontend.php:244
+#: includes/Frontend.php:249
+#: includes/Settings.php:89
+msgid "Privacy policy"
+msgstr ""
+
+#: includes/Frontend.php:308
 msgid "Close"
+msgstr ""
+
+#: includes/Services.php:120
+msgid "Keeps the end time of evergreen countdown timers (local storage, not a cookie)."
 msgstr ""
 
 #: includes/Settings.php:82
@@ -985,64 +1248,64 @@ msgstr ""
 msgid "Cookie policy"
 msgstr ""
 
-#: includes/Settings.php:89
+#: includes/Settings.php:90
 msgid "This site only uses technical cookies, which it needs to work. We do not use statistics or marketing cookies, so your consent is not needed."
 msgstr ""
 
-#: includes/Settings.php:90
+#: includes/Settings.php:91
 msgid "Got it"
 msgstr ""
 
-#: includes/Settings.php:92
+#: includes/Settings.php:93
 msgid "Choose which categories to enable. Necessary cookies are always active because the site needs them to work."
 msgstr ""
 
-#: includes/Settings.php:93
+#: includes/Settings.php:94
 msgid "Accept all"
 msgstr ""
 
-#: includes/Settings.php:94
+#: includes/Settings.php:95
 msgid "Reject all"
 msgstr ""
 
-#: includes/Settings.php:95
+#: includes/Settings.php:96
 msgid "Save choices"
 msgstr ""
 
-#: includes/Settings.php:96
+#: includes/Settings.php:97
 msgid "Always active"
 msgstr ""
 
-#: includes/Settings.php:97
+#: includes/Settings.php:98
 msgid "Services:"
 msgstr ""
 
-#: includes/Settings.php:98
+#: includes/Settings.php:99
 msgid "Your consent ID:"
 msgstr ""
 
 #. translators: %s: name of the service, e.g. YouTube.
-#: includes/Settings.php:100
+#: includes/Settings.php:101
 #, php-format
 msgid "This content is provided by %s, which may use cookies. To view it, your consent is needed."
 msgstr ""
 
-#: includes/Settings.php:101
+#: includes/Settings.php:102
 msgid "Accept and load"
 msgstr ""
 
-#: includes/Settings.php:103
+#: includes/Settings.php:104
 msgid "They make the site work, keep it secure and remember your cookie choice."
 msgstr ""
 
-#: includes/Settings.php:105
+#: includes/Settings.php:106
 msgid "They remember settings such as language or embedded content."
 msgstr ""
 
-#: includes/Settings.php:107
+#: includes/Settings.php:108
 msgid "They help us understand how the site is used, in aggregate form."
 msgstr ""
 
-#: includes/Settings.php:109
+#: includes/Settings.php:110
 msgid "They are used to show you relevant advertising on other sites."
 msgstr ""

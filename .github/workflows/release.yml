@@ -1,7 +1,7 @@
 name: Release
 
 # A release is published when main carries a version that has no release yet, or when a
-# v*.*.* tag is pushed. To release: raise Version and RM_CC_VERSION, push main.
+# v*.*.* tag is pushed. To release: raise Version, RM_CC_VERSION and the readme Stable tag, push main.
 on:
   push:
     branches: [main]
@@ -23,8 +23,10 @@ jobs:
         run: |
           HEADER=$(grep -m1 -E '^\s*\*\s*Version:' rm-cookie-consent.php | awk '{print $NF}')
           CONST=$(grep -m1 "define( 'RM_CC_VERSION'" rm-cookie-consent.php | sed -E "s/.*'([0-9.]+)'.*/\1/")
-          echo "header=$HEADER constant=$CONST ref=$GITHUB_REF_NAME"
+          STABLE=$(grep -m1 '^Stable tag:' readme.txt | awk '{print $NF}')
+          echo "header=$HEADER constant=$CONST stable=$STABLE ref=$GITHUB_REF_NAME"
           test "$HEADER" = "$CONST"
+          test "$HEADER" = "$STABLE"
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then test "$GITHUB_REF_NAME" = "v$HEADER"; fi
           echo "tag=v$HEADER" >> "$GITHUB_OUTPUT"
           if gh release view "v$HEADER" > /dev/null 2>&1; then echo "exists=yes" >> "$GITHUB_OUTPUT"; else echo "exists=no" >> "$GITHUB_OUTPUT"; fi

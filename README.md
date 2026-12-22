@@ -17,7 +17,7 @@ Scarica `rm-cookie-consent.zip` dall'ultima [release](https://github.com/rikimal
 
 ## Nuova versione
 
-1. Aggiorna `Version:` e `RM_CC_VERSION` in `rm-cookie-consent.php`.
+1. Aggiorna `Version:` e `RM_CC_VERSION` in `rm-cookie-consent.php` e `Stable tag` in `readme.txt` (con una riga nel changelog).
 2. Pubblica su `main`.
 3. GitHub Actions vede la versione nuova, esegue i test, costruisce lo zip e crea la release con lo zip allegato; i siti la vedono tra gli aggiornamenti.
 

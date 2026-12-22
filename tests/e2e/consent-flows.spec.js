@@ -273,7 +273,11 @@ test('plugin makes no requests to other domains', async () => {
   } finally {
     wp(['plugin', 'activate', 'rm-cookie-consent']);
   }
-  assert.deepStrictEqual(withPlugin, without, 'same external hosts with and without the plugin');
+  // The plugin adds no host of its own; it only takes away what it blocks before consent.
+  assert.deepStrictEqual(withPlugin.filter((h) => !without.includes(h)), [], 'no host added by the plugin');
+  if (without.includes('fonts.googleapis.com')) {
+    assert.ok(!withPlugin.includes('fonts.googleapis.com'), 'Google Fonts of the theme blocked before consent');
+  }
   muOn();
   setSettings({ blocking: { enabled_services: ALL } });
 });
