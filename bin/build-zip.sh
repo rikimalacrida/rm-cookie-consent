@@ -10,6 +10,7 @@ STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
 
 mkdir -p "$OUT" "$STAGE/$SLUG"
+OUT="$(cd "$OUT" && pwd)" # Absolute: zip runs from the staging folder.
 
 # Copy every file except those in .distignore (and the dev vendor folder, rebuilt below).
 EXCLUDES=(--exclude=vendor)
