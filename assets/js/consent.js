@@ -133,18 +133,23 @@
 		});
 	}
 
+	function tellWpConsent() {
+		if (typeof w.wp_set_consent !== 'function') {
+			return;
+		}
+		var val = function (on) { return on ? 'allow' : 'deny'; };
+		w.wp_set_consent('functional', 'allow');
+		w.wp_set_consent('preferences', val(has('preferences')));
+		w.wp_set_consent('statistics', val(has('statistics')));
+		w.wp_set_consent('statistics-anonymous', val(has('statistics')));
+		w.wp_set_consent('marketing', val(has('marketing')));
+	}
+
 	function applyConsent() {
 		if (c.consentMode && typeof w.gtag === 'function' && typeof w.rmConsentModeMap === 'function') {
 			w.gtag('consent', 'update', w.rmConsentModeMap(state.cats));
 		}
-		if (typeof w.wp_set_consent === 'function') {
-			var val = function (on) { return on ? 'allow' : 'deny'; };
-			w.wp_set_consent('functional', 'allow');
-			w.wp_set_consent('preferences', val(has('preferences')));
-			w.wp_set_consent('statistics', val(has('statistics')));
-			w.wp_set_consent('statistics-anonymous', val(has('statistics')));
-			w.wp_set_consent('marketing', val(has('marketing')));
-		}
+		tellWpConsent();
 		activateScripts();
 		updatePlaceholders();
 	}
@@ -269,6 +274,22 @@
 	/* ---------- iframe placeholders ---------- */
 
 	function updatePlaceholders() {
+		// Elementor lightbox videos: the overlay that opens the video waits for consent too.
+		var boxes = d.querySelectorAll('[data-rm-lightbox]');
+		for (var j = 0; j < boxes.length; j++) {
+			var o = boxes[j];
+			var lcat = o.getAttribute('data-rm-lightbox');
+			var lph = o.previousElementSibling && o.previousElementSibling.className === 'rm-cc-placeholder' ? o.previousElementSibling : null;
+			if (has(lcat)) {
+				o.style.display = '';
+				if (lph) {
+					lph.parentNode.removeChild(lph);
+				}
+			} else if (!lph) {
+				o.parentNode.insertBefore(placeholder(o, lcat), o);
+				o.style.display = 'none';
+			}
+		}
 		var frames = d.querySelectorAll('iframe[data-rm-src][data-rm-category]');
 		for (var i = 0; i < frames.length; i++) {
 			var f = frames[i];
@@ -477,6 +498,10 @@
 		if (!dialog || dialog.hidden) {
 			return;
 		}
+		// The Accessibility Toolkit panel may be used over the preferences (e.g. to enlarge them).
+		if (e.target && e.target.closest && e.target.closest('#rm-a11y')) {
+			return;
+		}
 		if (e.key === 'Escape' || e.key === 'Esc') {
 			e.preventDefault();
 			closePrefs();
@@ -593,6 +618,9 @@
 		closeAll();
 		applyConsent();
 	} else {
+		// No valid choice (first visit, new revision, damaged cookie): WP Consent API
+		// cookies from an earlier choice must not keep allowing tracking meanwhile.
+		tellWpConsent();
 		updatePlaceholders();
 		showBanner();
 	}

@@ -42,7 +42,8 @@ final class Context {
 	 */
 	public static function is_elementor_editing(): bool {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only context detection.
-		if ( isset( $_GET['elementor-preview'] ) || ( isset( $_GET['action'] ) && 'elementor' === $_GET['action'] ) ) {
+		// Only for people who can edit: anyone can add these parameters to a public URL.
+		if ( ( isset( $_GET['elementor-preview'] ) || ( isset( $_GET['action'] ) && 'elementor' === $_GET['action'] ) ) && current_user_can( 'edit_posts' ) ) {
 			return true;
 		}
 		// phpcs:enable

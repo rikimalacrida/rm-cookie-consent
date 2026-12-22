@@ -15,10 +15,20 @@ defined( 'ABSPATH' ) || exit;
 final class OutputBuffer {
 
 	/**
+	 * Services found on this page, written after the response (see flush_detected()).
+	 *
+	 * @var array{keys: string[], url: string}|null
+	 */
+	private static $pending = null;
+
+	/**
 	 * Register hooks.
+	 *
+	 * The buffer opens last, so it is the innermost one and sees the page before the
+	 * buffers of optimizers such as WP Rocket (priority 2), which delay every script.
 	 */
 	public static function boot(): void {
-		add_action( 'template_redirect', array( self::class, 'start' ), 0 );
+		add_action( 'template_redirect', array( self::class, 'start' ), PHP_INT_MAX );
 	}
 
 	/**
@@ -29,7 +39,7 @@ final class OutputBuffer {
 	}
 
 	/**
-	 * Start buffering (template_redirect, priority 0).
+	 * Start buffering (template_redirect, last).
 	 */
 	public static function start(): void {
 		if ( self::should_start() ) {
@@ -44,7 +54,12 @@ final class OutputBuffer {
 	 */
 	public static function callback( $html ): string {
 		try {
-			return self::filter( (string) $html, null );
+			$out = self::filter( (string) $html, null );
+			if ( null !== self::$pending ) {
+				// Never write options (and fire their hooks) from inside an output handler.
+				register_shutdown_function( array( self::class, 'flush_detected' ) );
+			}
+			return $out;
 		} catch ( \Throwable $e ) {
 			return (string) $html;
 		}
@@ -68,10 +83,39 @@ final class OutputBuffer {
 				return 0 !== strpos( $key, 'custom' );
 			}
 		);
-		if ( $found ) {
-			Services::record_detected( array_values( $found ), self::current_url() );
+		if ( $found && self::may_record() ) {
+			self::$pending = array(
+				'keys' => array_values( $found ),
+				'url'  => self::current_url(),
+			);
 		}
 		return $result->html();
+	}
+
+	/**
+	 * Record the services found on this page (after the response has been built).
+	 */
+	public static function flush_detected(): void {
+		if ( null === self::$pending ) {
+			return;
+		}
+		$pending       = self::$pending;
+		self::$pending = null;
+		Services::record_detected( $pending['keys'], $pending['url'] );
+	}
+
+	/**
+	 * Detection is a suggestion to the admin, so it only comes from pages a visitor cannot
+	 * shape: no query string (search terms, tracking parameters), no search, no 404.
+	 * Blocking itself applies to every page.
+	 */
+	private static function may_record(): bool {
+		$query = isset( $_SERVER['QUERY_STRING'] ) ? sanitize_text_field( wp_unslash( $_SERVER['QUERY_STRING'] ) ) : '';
+		$uri   = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
+		if ( '' !== $query || false !== strpos( $uri, '?' ) ) {
+			return false;
+		}
+		return ! is_search() && ! is_404();
 	}
 
 	/**

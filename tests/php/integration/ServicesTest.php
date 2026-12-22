@@ -131,4 +131,31 @@ class ServicesTest extends \WP_UnitTestCase {
 		$this->assertSame( $rev, Services::revision() );
 		$this->assertSame( 'catalog', Services::active()[0]['source'] );
 	}
+
+	public function test_revision_change_does_not_wipe_elementor_css_but_purges_page_caches(): void {
+		$this->assertFalse( has_action( 'update_option_rm_cc_revision', array( \RM\CookieConsent\Elementor\Integration::class, 'clear_cache' ) ), 'Elementor CSS files are not deleted on a visitor request' );
+		$before = did_action( 'litespeed_purge_all' );
+		Services::record_detected( array( 'youtube' ), home_url( '/' ) );
+		$this->assertSame( $before + 1, did_action( 'litespeed_purge_all' ), 'cached pages carrying the old revision are purged' );
+	}
+
+	public function test_elementor_lightbox_video_marked_for_consent(): void {
+		$widget  = new class() {
+			public function get_name() {
+				return 'video';
+			}
+			public function get_id() {
+				return 'abc';
+			}
+			public function get_settings_for_display() {
+				return array( 'video_type' => 'youtube', 'lightbox' => 'yes', 'youtube_url' => 'https://www.youtube.com/watch?v=x' );
+			}
+		};
+		$json    = wp_json_encode( array( 'type' => 'video', 'videoType' => 'youtube', 'url' => 'https://www.youtube.com/embed/x?feature=oembed' ) );
+		$content = '<div class="elementor-wrapper elementor-open-lightbox"><div class="elementor-custom-embed-image-overlay" data-elementor-open-lightbox="yes" data-elementor-lightbox="' . esc_attr( $json ) . '"><img src="t.jpg" alt=""></div></div>';
+		$this->go_to( home_url( '/' ) );
+		$out = \RM\CookieConsent\Elementor\Integration::video_content( $content, $widget );
+		$this->assertStringContainsString( 'data-rm-lightbox="marketing"', $out );
+		$this->assertStringContainsString( 'data-rm-service="youtube"', $out );
+	}
 }

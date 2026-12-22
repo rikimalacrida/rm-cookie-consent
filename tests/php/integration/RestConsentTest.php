@@ -128,4 +128,27 @@ class RestConsentTest extends \WP_UnitTestCase {
 		unset( $_SERVER['HTTP_X_FORWARDED_FOR'] );
 		$this->assertSame( '192.0.2.0', ConsentLog::query( array( 'consent_id' => $body['consent_id'] ) )['items'][0]['ip'] );
 	}
+
+	public function test_rate_limit_is_a_fixed_window_per_minute(): void {
+		add_filter( 'rm_cc_network_rate_limit', static function () {
+			return 3;
+		} );
+		$minute = 1000;
+		add_filter( 'rm_cc_rate_window', static function () use ( &$minute ) {
+			return $minute;
+		} );
+		for ( $i = 0; $i < 3; $i++ ) {
+			$this->assertSame( 201, $this->post( $this->body() )->get_status() );
+		}
+		$this->assertSame( 429, $this->post( $this->body() )->get_status() );
+		$minute = 1001;
+		$this->assertSame( 201, $this->post( $this->body() )->get_status(), 'a new minute starts a new window, however busy the last one was' );
+	}
+
+	public function test_logged_url_has_no_query_string(): void {
+		$body = $this->body( array( 'url' => home_url( '/checkout/order-received/12/?key=wc_order_abc&email=a%40b.it#top' ) ) );
+		$this->assertSame( 201, $this->post( $body )->get_status() );
+		$row = ConsentLog::query( array( 'consent_id' => $body['consent_id'] ) )['items'][0];
+		$this->assertSame( home_url( '/checkout/order-received/12/' ), $row['url'] );
+	}
 }

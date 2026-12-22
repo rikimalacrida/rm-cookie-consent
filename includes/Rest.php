@@ -89,9 +89,17 @@ final class Rest {
 		$ip = Ip::anonymize( Ip::client() );
 		// Per browser (consent id) and, much higher, per anonymized network: many real visitors
 		// share a /24 behind mobile carriers and offices, and each of their choices must be logged.
+		// Fixed one-minute windows: the key changes every minute, so a busy minute never
+		// stretches into the next one (set_transient() renews the expiry on every write).
+		/**
+		 * Rate-limit window id (default: the current minute).
+		 *
+		 * @param int $window Window id.
+		 */
+		$window = (int) apply_filters( 'rm_cc_rate_window', (int) floor( time() / MINUTE_IN_SECONDS ) );
 		$limits = array(
-			'rm_cc_rl_id_' . md5( $consent_id ) => self::ID_RATE_LIMIT,
-			'rm_cc_rl_' . md5( $ip )            => (int) apply_filters( 'rm_cc_network_rate_limit', self::NETWORK_RATE_LIMIT ),
+			'rm_cc_rl_id_' . md5( $consent_id ) . '_' . $window => self::ID_RATE_LIMIT,
+			'rm_cc_rl_' . md5( $ip ) . '_' . $window => (int) apply_filters( 'rm_cc_network_rate_limit', self::NETWORK_RATE_LIMIT ),
 		);
 		foreach ( $limits as $key => $max ) {
 			if ( (int) get_transient( $key ) >= $max ) {
@@ -99,7 +107,7 @@ final class Rest {
 			}
 		}
 		foreach ( array_keys( $limits ) as $key ) {
-			set_transient( $key, (int) get_transient( $key ) + 1, MINUTE_IN_SECONDS );
+			set_transient( $key, (int) get_transient( $key ) + 1, 2 * MINUTE_IN_SECONDS );
 		}
 
 		$ua = isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '';
@@ -110,12 +118,24 @@ final class Rest {
 				'snapshot_id' => max( 0, (int) ( $body['snapshot'] ?? 0 ) ),
 				'method'      => $method,
 				'accepted'    => implode( ',', array_intersect( Settings::CATEGORIES, $accepted ) ),
-				'url'         => substr( $url, 0, 2048 ),
+				'url'         => substr( self::page_only( $url ), 0, 2048 ),
 				'ip'          => $ip,
 				'browser'     => UserAgent::summarize( $ua ),
 			)
 		);
 
 		return new \WP_REST_Response( array( 'ok' => true ), 201 );
+	}
+
+	/**
+	 * Scheme, host and path of a URL: query strings can carry e-mail addresses, order keys
+	 * and click ids, which a consent record does not need.
+	 *
+	 * @param string $url URL.
+	 */
+	private static function page_only( string $url ): string {
+		$parts = wp_parse_url( $url );
+		$port  = isset( $parts['port'] ) ? ':' . $parts['port'] : '';
+		return ( $parts['scheme'] ?? 'https' ) . '://' . ( $parts['host'] ?? '' ) . $port . ( $parts['path'] ?? '/' );
 	}
 }

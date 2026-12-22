@@ -2,7 +2,8 @@
 /**
  * Catalog of known services. Patterns are PCRE bodies without delimiters,
  * matched case-insensitively. Order matters: the first matching entry wins,
- * so google_ads precedes ga4 (a gtag snippet with an AW- id is advertising).
+ * so google_ads precedes ga4 (a gtag snippet with an AW- or DC- id is advertising; any
+ * other gtag.js tag id, such as G- or the GT- ids Site Kit uses, counts as statistics).
  *
  * @package RM\CookieConsent
  */
@@ -18,8 +19,8 @@ return array(
 		'category'    => 'marketing',
 		'privacy_url' => $rm_cc_google_privacy,
 		'match'       => array(
-			'script_src' => array( 'googletagmanager\.com/gtag/js\?(?:[^"\'\s]*&)?id=AW-', 'googleadservices\.com/pagead/conversion', 'doubleclick\.net/' ),
-			'inline'     => array( 'gtag\(\s*[\'"]config[\'"]\s*,\s*[\'"]AW-', 'googletagmanager\.com/gtag/js\?[^\'"]*id=AW-' ),
+			'script_src' => array( 'googletagmanager\.com/gtag/js\?(?:[^"\'\s]*&)?id=(?:AW|DC)-', 'googleadservices\.com/pagead/conversion', 'doubleclick\.net/' ),
+			'inline'     => array( 'gtag\(\s*[\'"]config[\'"]\s*,\s*[\'"](?:AW|DC)-', 'googletagmanager\.com/gtag/js\?[^\'"]*id=(?:AW|DC)-' ),
 			'iframe_src' => array( '[/.]doubleclick\.net/' ),
 			'img_src'    => array( 'googleadservices\.com/pagead/conversion', '[/.]doubleclick\.net/' ),
 		),
@@ -34,8 +35,8 @@ return array(
 		'category'    => 'statistics',
 		'privacy_url' => $rm_cc_google_privacy,
 		'match'       => array(
-			'script_src' => array( 'googletagmanager\.com/gtag/js\?(?:[^"\'\s]*&)?id=G-', 'google-analytics\.com/(?:analytics|ga)\.js' ),
-			'inline'     => array( 'gtag\(\s*[\'"]config[\'"]\s*,\s*[\'"](?:G|UA)-', 'googletagmanager\.com/gtag/js\?[^\'"]*id=G-', 'google-analytics\.com/(?:analytics|ga)\.js' ),
+			'script_src' => array( 'googletagmanager\.com/gtag/js', 'google-analytics\.com/(?:analytics|ga)\.js' ),
+			'inline'     => array( 'gtag\(\s*[\'"]config[\'"]', 'googletagmanager\.com/gtag/js', 'google-analytics\.com/(?:analytics|ga)\.js' ),
 		),
 		'cookies'     => array(
 			array( '_ga', __( '2 years', 'rm-cookie-consent' ), __( 'Distinguishes visitors for statistics.', 'rm-cookie-consent' ) ),

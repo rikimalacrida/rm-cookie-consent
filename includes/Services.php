@@ -266,5 +266,20 @@ final class Services {
 		update_option( self::REVISION_OPTION, $revision, false );
 		Snapshots::create( $revision, true );
 		do_action( 'rm_cc_revision_changed', $revision );
+		self::purge_page_caches();
+	}
+
+	/**
+	 * Ask the common page caches to drop their copies: cached pages still carry the old
+	 * revision and service list.
+	 */
+	private static function purge_page_caches(): void {
+		do_action( 'litespeed_purge_all' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- LiteSpeed Cache's own purge hook.
+		do_action( 'sg_cachepress_purge_everything' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- SiteGround Optimizer's own purge hook.
+		foreach ( array( 'rocket_clean_domain', 'w3tc_flush_all', 'wp_cache_clear_cache', 'wpfc_clear_all_cache' ) as $fn ) {
+			if ( function_exists( $fn ) ) {
+				$fn();
+			}
+		}
 	}
 }

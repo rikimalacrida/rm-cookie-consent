@@ -8,6 +8,7 @@
 namespace RM\CookieConsent\Elementor;
 
 use RM\CookieConsent\Context;
+use RM\CookieConsent\Services;
 use RM\CookieConsent\Settings;
 
 defined( 'ABSPATH' ) || exit;
@@ -32,7 +33,6 @@ final class Integration {
 		add_filter( 'elementor/widget/render_content', array( self::class, 'video_content' ), 10, 2 );
 		add_action( 'elementor/element/after_add_attributes', array( self::class, 'video_settings' ) );
 		add_action( 'update_option_' . Settings::OPTION, array( self::class, 'clear_cache' ) );
-		add_action( 'update_option_rm_cc_revision', array( self::class, 'clear_cache' ) );
 	}
 
 	/**
@@ -50,6 +50,10 @@ final class Integration {
 	 * and design changes reach pages built with Elementor.
 	 */
 	public static function clear_cache(): void {
+		// Never on a visitor's request: the page being sent links CSS files this would delete.
+		if ( ! is_admin() && ! wp_doing_cron() && ! ( defined( 'WP_CLI' ) && WP_CLI ) ) {
+			return;
+		}
 		if ( class_exists( '\Elementor\Plugin' ) && isset( \Elementor\Plugin::$instance->files_manager ) ) {
 			\Elementor\Plugin::$instance->files_manager->clear_cache();
 		}
@@ -67,11 +71,14 @@ final class Integration {
 		if ( ! is_object( $widget ) || ! method_exists( $widget, 'get_name' ) || 'video' !== $widget->get_name() ) {
 			return $content;
 		}
-		if ( ! Context::is_public_page() || ! Settings::get( 'blocking.auto_block', true ) || ! class_exists( '\Elementor\Embed' ) ) {
+		if ( ! Context::is_public_page() || ! Settings::get( 'blocking.auto_block', true ) ) {
 			return $content;
 		}
 		$settings = $widget->get_settings_for_display();
-		if ( 'youtube' !== ( $settings['video_type'] ?? '' ) || ! empty( $settings['lightbox'] ) || empty( $settings['youtube_url'] ) ) {
+		if ( ! empty( $settings['lightbox'] ) ) {
+			return self::lightbox_content( (string) $content );
+		}
+		if ( 'youtube' !== ( $settings['video_type'] ?? '' ) || empty( $settings['youtube_url'] ) || ! class_exists( '\Elementor\Embed' ) ) {
 			return $content;
 		}
 		$params = method_exists( $widget, 'get_embed_params' ) ? (array) $widget->get_embed_params() : array();
@@ -81,6 +88,35 @@ final class Integration {
 		}
 		self::$rewritten[ $widget->get_id() ] = true;
 		return str_replace( '<div class="elementor-video"></div>', $iframe, (string) $content );
+	}
+
+	/**
+	 * A lightbox video is built by Elementor's JavaScript on click, which the page blocker
+	 * cannot see: mark its overlay with the service and category, so consent.js shows a
+	 * placeholder in its place until the visitor consents.
+	 *
+	 * @param string $content Widget HTML.
+	 */
+	private static function lightbox_content( string $content ): string {
+		if ( ! preg_match( '~data-elementor-lightbox="([^"]*)"~', $content, $m ) ) {
+			return $content;
+		}
+		$options = json_decode( html_entity_decode( $m[1], ENT_QUOTES, 'UTF-8' ), true );
+		$url     = is_array( $options ) && isset( $options['url'] ) ? (string) $options['url'] : '';
+		$key     = '' === $url ? null : Services::catalog()->match_iframe( $url );
+		if ( null === $key ) {
+			return $content;
+		}
+		$category = Services::category_for( $key );
+		if ( 'necessary' === $category ) {
+			return $content;
+		}
+		$marker = 'data-elementor-open-lightbox="yes"';
+		$pos    = strpos( $content, $marker );
+		if ( false === $pos ) {
+			return $content;
+		}
+		return substr_replace( $content, $marker . ' data-rm-lightbox="' . esc_attr( $category ) . '" data-rm-service="' . esc_attr( $key ) . '"', $pos, strlen( $marker ) );
 	}
 
 	/**

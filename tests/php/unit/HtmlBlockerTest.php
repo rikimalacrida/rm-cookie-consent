@@ -155,4 +155,61 @@ class HtmlBlockerTest extends TestCase {
 		$elapsed = ( hrtime( true ) - $start ) / 1e6;
 		$this->assertLessThan( 150, $elapsed, "took {$elapsed}ms" );
 	}
+
+	public function test_optimizer_delayed_scripts_blocked_and_restored_to_plain_js(): void {
+		$html = '<script type="rocketlazyloadscript" data-rocket-src="https://www.googletagmanager.com/gtag/js?id=G-1" async></script>'
+			. '<script type="text/rocketlazyloadscript">fbq("init","123");</script>'
+			. '<script type="litespeed/javascript" data-src="https://connect.facebook.net/en_US/fbevents.js"></script>';
+		$r    = $this->blocker()->rewrite( $html );
+		$this->assertSame( 3, substr_count( $r->html(), 'type="text/plain"' ), $r->html() );
+		$this->assertStringContainsString( 'data-rm-src="https://www.googletagmanager.com/gtag/js?id=G-1"', $r->html() );
+		$this->assertStringContainsString( 'data-rm-src="https://connect.facebook.net/en_US/fbevents.js"', $r->html() );
+		$this->assertStringNotContainsString( 'data-rocket-src', $r->html() );
+		$this->assertStringNotContainsString( 'data-rm-type', $r->html(), 'activates as plain JavaScript' );
+		$this->assertStringNotContainsString( 'rocketlazyloadscript', $r->html() );
+		$this->assertStringNotContainsString( 'litespeed/javascript', $r->html() );
+	}
+
+	public function test_js_types_with_parameters_blocked(): void {
+		foreach ( array( 'text/javascript; charset=utf-8', 'application/x-javascript', 'TEXT/JAVASCRIPT' ) as $type ) {
+			$r = $this->blocker()->rewrite( '<script type="' . $type . '" src="https://connect.facebook.net/en_US/fbevents.js"></script>' );
+			$this->assertStringContainsString( 'type="text/plain"', $r->html(), $type );
+		}
+	}
+
+	public function test_gtag_with_any_tag_id_blocked(): void {
+		$cases = array(
+			'<script async src="https://www.googletagmanager.com/gtag/js?id=GT-ABC123"></script>',
+			'<script async src="https://www.googletagmanager.com/gtag/js?id=DC-123"></script>',
+			'<script async src="https://www.googletagmanager.com/gtag/js?l=dataLayer&amp;id=G-1"></script>',
+			'<script async src=https://www.googletagmanager.com/gtag/js?id=G-1></script>',
+			'<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","GT-ABC123");</script>',
+		);
+		foreach ( $cases as $html ) {
+			$r = $this->blocker()->rewrite( $html );
+			$this->assertStringContainsString( 'type="text/plain"', $r->html(), $html );
+			$this->assertNotSame( array(), $r->found(), $html );
+		}
+	}
+
+	public function test_huge_inline_script_does_not_disable_blocking(): void {
+		$big  = '<script>var data = "' . str_repeat( 'x', 1200000 ) . '";</script>';
+		$html = '<html><head>' . $big . '<script async src="https://www.googletagmanager.com/gtag/js?id=G-1"></script></head><body><iframe src="https://www.youtube.com/embed/x"></iframe></body></html>';
+		$r    = $this->blocker()->rewrite( $html );
+		$this->assertStringContainsString( 'data-rm-src="https://www.googletagmanager.com/gtag/js?id=G-1"', $r->html() );
+		$this->assertStringContainsString( 'data-rm-src="https://www.youtube.com/embed/x"', $r->html() );
+		$this->assertStringContainsString( $big, $r->html(), 'the big script is kept byte for byte' );
+	}
+
+	public function test_greater_than_inside_attribute_value(): void {
+		$r = $this->blocker()->rewrite( '<script data-x="a>b" src="https://connect.facebook.net/en_US/fbevents.js"></script><p>after</p>' );
+		$this->assertStringContainsString( 'data-rm-src="https://connect.facebook.net/en_US/fbevents.js"', $r->html() );
+		$this->assertStringContainsString( 'data-x="a&gt;b"', $r->html() );
+		$this->assertStringEndsWith( '></script><p>after</p>', $r->html() );
+	}
+
+	public function test_unclosed_script_does_not_swallow_following_iframes(): void {
+		$r = $this->blocker()->rewrite( '<!-- <script> --><iframe src="https://www.youtube.com/embed/x"></iframe>' );
+		$this->assertStringContainsString( 'data-rm-src="https://www.youtube.com/embed/x"', $r->html() );
+	}
 }

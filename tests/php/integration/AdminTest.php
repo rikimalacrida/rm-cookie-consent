@@ -170,4 +170,22 @@ class AdminTest extends \WP_UnitTestCase {
 		$this->assertStringContainsString( 'name="rm_cc_settings[blocking][service_categories][youtube]"', $html );
 		unset( $_GET['tab'] );
 	}
+
+	public function test_backslashes_in_custom_code_survive_options_php(): void {
+		Admin::register_settings();
+		$code  = '<script>var re = /\d+/; var s = \'It\\\'s\';</script>';
+		$input = array(
+			'blocking' => array(
+				'custom_services' => array( array( 'name' => 'Test', 'category' => 'statistics', 'head' => $code ) ),
+				'custom_rules'    => array(),
+			),
+		);
+		// wp-admin/options.php: update_option( $option, wp_unslash( $_POST[ $option ] ) ) on slashed input.
+		update_option( Settings::OPTION, wp_unslash( wp_slash( $input ) ) );
+		$this->assertSame( $code, Settings::get( 'blocking.custom_services' )[0]['head'] );
+		update_option( Settings::OPTION, wp_unslash( wp_slash( Settings::all() ) ) );
+		$this->assertSame( $code, Settings::get( 'blocking.custom_services' )[0]['head'], 'a second save keeps it' );
+		$this->assertTrue( Admin::import_json( wp_json_encode( Admin::export_payload() ) ) );
+		$this->assertSame( $code, Settings::get( 'blocking.custom_services' )[0]['head'], 'export and import keep it' );
+	}
 }

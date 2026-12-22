@@ -46,11 +46,24 @@ class ContextTest extends \WP_UnitTestCase {
 
 	public function test_false_with_elementor_preview_query_var(): void {
 		$this->go_to( home_url( '/' ) );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
 		$_GET['elementor-preview'] = '12';
 		$this->assertTrue( Context::is_elementor_editing() );
 		$this->assertFalse( Context::is_public_page() );
 		unset( $_GET['elementor-preview'] );
 		$_GET['action'] = 'elementor';
 		$this->assertTrue( Context::is_elementor_editing() );
+	}
+
+	public function test_elementor_preview_parameter_ignored_for_visitors(): void {
+		$this->go_to( home_url( '/' ) );
+		wp_set_current_user( 0 );
+		$_GET['elementor-preview'] = '12';
+		$this->assertFalse( Context::is_elementor_editing(), 'anyone could switch blocking off with ?elementor-preview' );
+		$this->assertTrue( Context::is_public_page() );
+		unset( $_GET['elementor-preview'] );
+		$_GET['action'] = 'elementor';
+		$this->assertFalse( Context::is_elementor_editing() );
+		unset( $_GET['action'] );
 	}
 }

@@ -13,7 +13,7 @@
 			}
 			try {
 				var s = JSON.parse(decodeURIComponent(parts[i].slice(name.length)));
-				if (!s || s.v !== 1 || typeof s.id !== 'string' || s.rev !== c.revision || typeof s.ts !== 'number' || !s.cats || typeof s.cats !== 'object') {
+				if (!s || s.v !== 1 || typeof s.id !== 'string' || typeof s.rev !== 'number' || s.rev < c.revision || typeof s.ts !== 'number' || !s.cats || typeof s.cats !== 'object') {
 					return null;
 				}
 				for (var j = 0; j < CATS.length; j++) {

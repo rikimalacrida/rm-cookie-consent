@@ -19,13 +19,20 @@ defined( 'ABSPATH' ) || exit;
 final class HtmlBlocker {
 
 	/**
-	 * One pass, left to right: a script's content is consumed whole, so tags
-	 * written inside JavaScript strings are never treated as real tags.
+	 * Elements the scanner hands over, left to right: a script's or noscript's content is
+	 * consumed whole, so tags written inside JavaScript strings are never treated as real tags.
 	 */
-	const TOKEN = '~<noscript\b[^>]*>.*?</noscript\s*>|<script\b[^>]*>.*?</script\s*>|<iframe\b[^>]*>~is';
+	const ELEMENTS = array( 'script', 'noscript', 'iframe' );
 
-	const JS_TYPES       = array( '', 'text/javascript', 'application/javascript', 'module', 'text/ecmascript', 'application/ecmascript' );
-	const PLAIN_JS_TYPES = array( '', 'text/javascript', 'application/javascript' );
+	const JS_TYPES       = array( '', 'text/javascript', 'application/javascript', 'module', 'text/ecmascript', 'application/ecmascript', 'application/x-javascript', 'text/x-javascript' );
+	const PLAIN_JS_TYPES = array( '', 'text/javascript', 'application/javascript', 'application/x-javascript', 'text/x-javascript' );
+
+	/** Types optimizers (WP Rocket, LiteSpeed Cache) give scripts they run later themselves. */
+	const DELAYED_TYPES = array( 'rocketlazyloadscript', 'text/rocketlazyloadscript', 'litespeed/javascript' );
+
+	/** Where those optimizers move the src and the original type. */
+	const DELAYED_SRC  = array( 'data-rocket-src', 'data-src' );
+	const DELAYED_TYPE = array( 'data-rocket-type', 'data-litespeed-type' );
 
 	/** Attributes lazy loaders (Elementor, WP Rocket, lazysizes) copy into src later. */
 	const LAZY_SRC = array( 'data-lazy-load', 'data-lazy-src', 'data-src' );
@@ -69,8 +76,8 @@ final class HtmlBlocker {
 	 */
 	public function rewrite( string $html ): BlockResult {
 		$this->found = array();
-		$out         = preg_replace_callback( self::TOKEN, array( $this, 'on_token' ), $html );
-		return new BlockResult( null === $out ? $html : $out, array_values( array_unique( $this->found ) ) );
+		$out         = self::scan( $html, array( $this, 'on_token' ) );
+		return new BlockResult( $out, array_values( array_unique( $this->found ) ) );
 	}
 
 	/**
@@ -81,10 +88,9 @@ final class HtmlBlocker {
 	 * @param string $service_key Service key written to data-rm-service.
 	 */
 	public function block_all( string $html, string $category, string $service_key ): string {
-		$out = preg_replace_callback(
-			self::TOKEN,
-			function ( array $m ) use ( $category, $service_key ): string {
-				$token = $m[0];
+		return self::scan(
+			$html,
+			function ( string $token ) use ( $category, $service_key ): string {
 				if ( 0 === stripos( $token, '<noscript' ) ) {
 					return '';
 				}
@@ -92,19 +98,122 @@ final class HtmlBlocker {
 					return $this->block_script( $token, $category, $service_key, true );
 				}
 				return $this->block_iframe( $token, $category, $service_key );
-			},
-			$html
+			}
 		);
-		return null === $out ? $html : $out;
+	}
+
+	/**
+	 * Walk the HTML with plain string searches (no regex over whole elements, so a huge
+	 * inline script cannot exhaust the PCRE backtracking limit) and replace each
+	 * script, noscript and iframe-opening token with what the callback returns.
+	 *
+	 * @param string   $html     HTML.
+	 * @param callable $callback Receives the token, returns its replacement.
+	 */
+	private static function scan( string $html, callable $callback ): string {
+		$out    = '';
+		$pos    = 0;
+		$len    = strlen( $html );
+		$next   = array();
+		$cursor = 0;
+		while ( $pos < $len ) {
+			$start = null;
+			$name  = '';
+			foreach ( self::ELEMENTS as $el ) {
+				if ( ! isset( $next[ $el ] ) || ( false !== $next[ $el ] && $next[ $el ] < $cursor ) ) {
+					$next[ $el ] = self::find_open( $html, $el, $cursor );
+				}
+				if ( false !== $next[ $el ] && ( null === $start || $next[ $el ] < $start ) ) {
+					$start = $next[ $el ];
+					$name  = $el;
+				}
+			}
+			if ( null === $start ) {
+				break;
+			}
+			$open_end = self::tag_end( $html, $start );
+			if ( false === $open_end ) {
+				break;
+			}
+			$end = $open_end + 1;
+			if ( 'iframe' !== $name ) {
+				$close = stripos( $html, '</' . $name, $end );
+				$gt    = false === $close ? false : strpos( $html, '>', $close );
+				if ( false === $gt ) {
+					// Unclosed: not an element, keep scanning after its opening tag.
+					$cursor = $end;
+					continue;
+				}
+				$end = $gt + 1;
+			}
+			$out   .= substr( $html, $pos, $start - $pos ) . $callback( substr( $html, $start, $end - $start ) );
+			$pos    = $end;
+			$cursor = $end;
+		}
+		return $out . substr( $html, $pos );
+	}
+
+	/**
+	 * Offset of the next opening tag of an element, or false.
+	 *
+	 * @param string $html   HTML.
+	 * @param string $name   Element name.
+	 * @param int    $offset Start.
+	 * @return int|false
+	 */
+	private static function find_open( string $html, string $name, int $offset ) {
+		$needle = '<' . $name;
+		$len    = strlen( $needle );
+		for ( $at = stripos( $html, $needle, $offset ); false !== $at; $at = stripos( $html, $needle, $offset ) ) {
+			$after = $html[ $at + $len ] ?? '';
+			if ( '>' === $after || '/' === $after || ctype_space( $after ) ) {
+				return $at;
+			}
+			$offset = $at + $len;
+		}
+		return false;
+	}
+
+	/**
+	 * Offset of the ">" closing the tag that starts at $start, skipping quoted values.
+	 *
+	 * @param string $html  HTML.
+	 * @param int    $start Offset of "<".
+	 * @return int|false
+	 */
+	private static function tag_end( string $html, int $start ) {
+		$len   = strlen( $html );
+		$quote = '';
+		$last  = '';
+		for ( $i = $start + 1; $i < $len; $i++ ) {
+			$ch = $html[ $i ];
+			if ( '' !== $quote ) {
+				if ( $ch === $quote ) {
+					$quote = '';
+					$last  = $ch;
+				}
+				continue;
+			}
+			if ( ( '"' === $ch || "'" === $ch ) && '=' === $last ) {
+				$quote = $ch;
+				continue;
+			}
+			if ( '>' === $ch ) {
+				return $i;
+			}
+			if ( ! ctype_space( $ch ) ) {
+				$last = $ch;
+			}
+		}
+		return false;
 	}
 
 	/**
 	 * Callback for rewrite().
 	 *
-	 * @param array $m Match.
+	 * @param string $token Element or opening tag.
 	 */
-	private function on_token( array $m ): string {
-		$token = $m[0];
+	private function on_token( string $token ): string {
 		if ( 0 === stripos( $token, '<noscript' ) ) {
 			return $this->on_noscript( $token );
 		}
@@ -159,7 +268,8 @@ final class HtmlBlocker {
 			return $token;
 		}
 		$content = preg_replace( '~</script\s*>$~i', '', (string) substr( $token, strlen( $open ) ) );
-		$key     = $this->catalog->match_script( self::attr( $attrs, 'src' ), (string) $content );
+		$src     = self::script_src( $attrs );
+		$key     = $this->catalog->match_script( null === $src ? null : html_entity_decode( $src, ENT_QUOTES | ENT_HTML5, 'UTF-8' ), (string) $content );
 		if ( null === $key ) {
 			return $token;
 		}
@@ -182,7 +292,7 @@ final class HtmlBlocker {
 		if ( $this->skip( $attrs ) || null === $src ) {
 			return $token;
 		}
-		$key = $this->catalog->match_iframe( $src );
+		$key = $this->catalog->match_iframe( html_entity_decode( $src, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
 		if ( null === $key ) {
 			return $token;
 		}
@@ -208,9 +318,20 @@ final class HtmlBlocker {
 		if ( $check && ( $this->skip( $attrs ) || ! self::is_js( $attrs ) ) ) {
 			return $token;
 		}
-		$type  = strtolower( trim( (string) self::attr( $attrs, 'type' ) ) );
-		$src   = self::attr( $attrs, 'src' );
-		$attrs = self::without( $attrs, array( 'type', 'src' ) );
+		$type = self::type( $attrs );
+		$src  = self::script_src( $attrs );
+		$drop = array( 'type', 'src' );
+		if ( in_array( $type, self::DELAYED_TYPES, true ) ) {
+			// Hand the script back as the plain JavaScript it was before the optimizer delayed it.
+			$type = '';
+			foreach ( self::DELAYED_TYPE as $name ) {
+				if ( null !== self::attr( $attrs, $name ) ) {
+					$type = self::normalize_type( (string) self::attr( $attrs, $name ) );
+				}
+			}
+			$drop = array_merge( $drop, self::DELAYED_SRC, self::DELAYED_TYPE );
+		}
+		$attrs = self::without( $attrs, $drop );
 		$new   = array( array( 'type', 'text/plain' ) );
 		foreach ( $attrs as $pair ) {
 			$new[] = $pair;
@@ -306,8 +427,44 @@ final class HtmlBlocker {
 	 * @param array $attrs Attributes.
 	 */
 	private static function is_js( array $attrs ): bool {
-		$type = strtolower( trim( (string) self::attr( $attrs, 'type' ) ) );
-		return in_array( $type, self::JS_TYPES, true );
+		$type = self::type( $attrs );
+		return in_array( $type, self::JS_TYPES, true ) || in_array( $type, self::DELAYED_TYPES, true );
+	}
+
+	/**
+	 * A script's type, lower case, without parameters ("; charset=utf-8").
+	 *
+	 * @param array $attrs Attributes.
+	 */
+	private static function type( array $attrs ): string {
+		return self::normalize_type( (string) self::attr( $attrs, 'type' ) );
+	}
+
+	/**
+	 * Normalize a MIME type.
+	 *
+	 * @param string $type Type.
+	 */
+	private static function normalize_type( string $type ): string {
+		return strtolower( trim( explode( ';', $type )[0] ) );
+	}
+
+	/**
+	 * A script's address: src, or where an optimizer moved it.
+	 *
+	 * @param array $attrs Attributes.
+	 */
+	private static function script_src( array $attrs ): ?string {
+		$src = self::attr( $attrs, 'src' );
+		if ( null !== $src || ! in_array( self::type( $attrs ), self::DELAYED_TYPES, true ) ) {
+			return $src;
+		}
+		foreach ( self::DELAYED_SRC as $name ) {
+			if ( null !== self::attr( $attrs, $name ) ) {
+				return self::attr( $attrs, $name );
+			}
+		}
+		return null;
 	}
 
 	/**
@@ -316,7 +473,8 @@ final class HtmlBlocker {
 	 * @param string $token Element.
 	 */
 	private static function opening_tag( string $token ): string {
-		return preg_match( '~^<[a-z]+\b[^>]*>~i', $token, $m ) ? $m[0] : $token;
+		$end = self::tag_end( $token, 0 );
+		return false === $end ? $token : substr( $token, 0, $end + 1 );
 	}
 
 	/**
@@ -327,7 +485,7 @@ final class HtmlBlocker {
 	 */
 	private static function parse_attrs( string $tag ): array {
 		$inner = preg_replace( '~^<[a-z0-9]+|/?>$~i', '', $tag );
-		preg_match_all( '~([^\s"\'>/=]+)(?:\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s"\'=<>`]+)))?~', (string) $inner, $m, PREG_SET_ORDER );
+		preg_match_all( '~([^\s"\'>/=]+)(?:\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s"\'<>`]+)))?~', (string) $inner, $m, PREG_SET_ORDER );
 		$attrs = array();
 		foreach ( $m as $a ) {
 			$value = null;

@@ -63,11 +63,13 @@ final class Admin {
 
 	/**
 	 * Sanitizer for the option (partial tab submissions merge into the current settings).
+	 * The input is already unslashed: options.php unslashes $_POST, and import and
+	 * confirm pass plain values.
 	 *
-	 * @param mixed $input Raw input.
+	 * @param mixed $input Input.
 	 */
 	public static function sanitize_option( $input ): array {
-		return Settings::sanitize( is_array( $input ) ? wp_unslash( $input ) : array(), Settings::all() );
+		return Settings::sanitize( is_array( $input ) ? $input : array(), Settings::all() );
 	}
 
 	/**

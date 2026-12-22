@@ -27,6 +27,43 @@ final class Frontend {
 		add_action( 'wp_footer', array( self::class, 'print_markup' ), 5 );
 		add_action( 'wp_footer', array( self::class, 'print_custom_body' ), 20 );
 		add_action( 'wp_enqueue_scripts', array( self::class, 'enqueue' ) );
+		add_filter( 'script_loader_tag', array( self::class, 'script_tag' ), 10, 2 );
+		foreach ( array( 'rocket_delay_js_exclusions', 'rocket_exclude_defer_js', 'rocket_exclude_js', 'rocket_exclude_inline_js', 'litespeed_optm_js_defer_exc', 'litespeed_optimize_js_excludes' ) as $filter ) {
+			add_filter( $filter, array( self::class, 'optimizer_exclusions' ) );
+		}
+	}
+
+	/**
+	 * Attributes that tell optimizers (WP Rocket, LiteSpeed, Autoptimize, Cloudflare Rocket
+	 * Loader) to leave a script alone: the consent defaults and the banner must run at once.
+	 */
+	const NO_OPTIMIZE = array(
+		'data-no-optimize' => '1',
+		'data-no-defer'    => '1',
+		'data-cfasync'     => 'false',
+		'nowprocket'       => true,
+	);
+
+	/**
+	 * Keep our scripts out of optimizers that delay, defer or combine scripts.
+	 *
+	 * @param mixed $patterns Patterns.
+	 */
+	public static function optimizer_exclusions( $patterns ): array {
+		return array_merge( is_array( $patterns ) ? $patterns : array(), array( 'rm-cookie-consent', 'rmConsentConfig', 'rm-cc-' ) );
+	}
+
+	/**
+	 * Mark the consent.js tag for optimizers.
+	 *
+	 * @param string $tag    Tag.
+	 * @param string $handle Handle.
+	 */
+	public static function script_tag( $tag, $handle ) {
+		if ( 'rm-cc-consent' !== $handle || ! is_string( $tag ) ) {
+			return $tag;
+		}
+		return str_replace( '<script ', '<script data-no-optimize="1" data-no-defer="1" data-cfasync="false" nowprocket ', $tag );
 	}
 
 	/**
@@ -95,9 +132,9 @@ final class Frontend {
 			return;
 		}
 		$json = wp_json_encode( self::config(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
-		wp_print_inline_script_tag( 'window.rmConsentConfig=' . $json . ';', array( 'id' => 'rm-cc-config' ) );
+		wp_print_inline_script_tag( 'window.rmConsentConfig=' . $json . ';', array( 'id' => 'rm-cc-config' ) + self::NO_OPTIMIZE );
 		$head = file_get_contents( RM_CC_DIR . 'assets/js/head.js' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local plugin file.
-		wp_print_inline_script_tag( (string) $head, array( 'id' => 'rm-cc-head' ) );
+		wp_print_inline_script_tag( (string) $head, array( 'id' => 'rm-cc-head' ) + self::NO_OPTIMIZE );
 		echo '<style id="rm-cc-tokens">' . self::tokens_css() . '</style>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- values sanitized on save (hex colors, ints, filtered font list).
 	}
 

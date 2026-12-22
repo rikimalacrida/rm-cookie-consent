@@ -196,10 +196,11 @@ test('consent mode update called with mapping', () => {
 test('wp consent api called when present', () => {
   const env = load({ wpConsent: true });
   env.w.rmConsent.save({ statistics: true });
-  assert.deepStrictEqual(env.w.wpConsentCalls.find((c) => c[0] === 'statistics'), ['statistics', 'allow']);
-  assert.deepStrictEqual(env.w.wpConsentCalls.find((c) => c[0] === 'statistics-anonymous'), ['statistics-anonymous', 'allow']);
-  assert.deepStrictEqual(env.w.wpConsentCalls.find((c) => c[0] === 'marketing'), ['marketing', 'deny']);
-  assert.deepStrictEqual(env.w.wpConsentCalls.find((c) => c[0] === 'functional'), ['functional', 'allow']);
+  const last = (calls, cat) => calls.filter((c) => c[0] === cat).pop();
+  assert.deepStrictEqual(last(env.w.wpConsentCalls, 'statistics'), ['statistics', 'allow']);
+  assert.deepStrictEqual(last(env.w.wpConsentCalls, 'statistics-anonymous'), ['statistics-anonymous', 'allow']);
+  assert.deepStrictEqual(last(env.w.wpConsentCalls, 'marketing'), ['marketing', 'deny']);
+  assert.deepStrictEqual(last(env.w.wpConsentCalls, 'functional'), ['functional', 'allow']);
   assert.strictEqual(env.w.wp_consent_type, 'optin');
 });
 
@@ -318,4 +319,45 @@ test('full-width bar covers both corners, a centred modal covers none', () => {
   const hm = modal.d.documentElement;
   assert.strictEqual(hm.style.getPropertyValue('--rm-cc-banner-h'), '0px');
   assert.ok(!hm.classList.contains('rm-cc-at-left') && !hm.classList.contains('rm-cc-at-right'));
+});
+
+test('a newer revision than the page (cached page) is accepted, an older one is not', () => {
+  const env = load({ cookie: state({ rev: 4 }) });
+  assert.ok(!visible(banner(env)), 'consent given on a fresher page counts on a cached one');
+  assert.strictEqual(env.w.rmConsent.has('statistics'), true);
+});
+
+test('wp consent api told to deny while the banner asks again', () => {
+  const env = load({ wpConsent: true, cookie: state({ rev: 2 }) });
+  assert.ok(visible(banner(env)));
+  const calls = plain(env.w.wpConsentCalls);
+  for (const cat of ['preferences', 'statistics', 'statistics-anonymous', 'marketing']) {
+    assert.deepStrictEqual(calls.find((c) => c[0] === cat), [cat, 'deny'], cat);
+  }
+});
+
+test('focus trap lets the accessibility panel take focus', () => {
+  const env = load({ body: '<div id="rm-a11y"><button id="a11y-btn">A</button><button id="a11y-btn2">B</button></div>' });
+  click(env.w, action(env, 'customize'));
+  const btn = env.d.getElementById('a11y-btn');
+  btn.focus();
+  const e = new env.w.KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+  btn.dispatchEvent(e);
+  assert.strictEqual(e.defaultPrevented, false, 'Tab inside the accessibility panel is not intercepted');
+  assert.strictEqual(env.d.activeElement, btn);
+  const esc = new env.w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+  btn.dispatchEvent(esc);
+  assert.ok(visible(prefs(env)), 'Escape in the accessibility panel does not close the cookie preferences');
+});
+
+test('elementor lightbox video replaced by a placeholder until consent', () => {
+  const body = '<div class="elementor-wrapper"><div class="elementor-custom-embed-image-overlay" id="ov" data-elementor-open-lightbox="yes" data-rm-lightbox="marketing" data-rm-service="youtube"><img alt=""></div></div>';
+  const env = load({ body });
+  const ov = env.d.getElementById('ov');
+  assert.strictEqual(ov.style.display, 'none', 'the click target that opens the video is hidden');
+  const ph = ov.previousElementSibling;
+  assert.ok(ph && ph.className === 'rm-cc-placeholder');
+  click(env.w, ph.querySelector('[data-rm-load]'));
+  assert.strictEqual(ov.style.display, '');
+  assert.strictEqual(env.d.querySelectorAll('.rm-cc-placeholder').length, 0);
 });

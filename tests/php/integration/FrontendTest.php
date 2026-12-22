@@ -146,6 +146,7 @@ class FrontendTest extends \WP_UnitTestCase {
 	}
 
 	public function test_nothing_printed_in_elementor_preview(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
 		$_GET['elementor-preview'] = '5';
 		$this->assertStringNotContainsString( 'rm-cc', $this->head() );
 		$this->assertStringNotContainsString( 'rm-cc', $this->footer() );
