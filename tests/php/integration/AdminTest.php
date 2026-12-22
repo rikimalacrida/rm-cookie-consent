@@ -182,6 +182,12 @@ class AdminTest extends \WP_UnitTestCase {
 		delete_option( 'elementor_local_google_fonts' );
 	}
 
+	public function test_services_tab_does_not_offer_elementor_as_a_blockable_service(): void {
+		add_filter( 'rm_cc_elementor_active', '__return_true' );
+		$this->assertStringNotContainsString( 'rm-cc-svc-elementor', $this->services_tab() );
+		remove_filter( 'rm_cc_elementor_active', '__return_true' );
+	}
+
 	public function test_no_fonts_hint_when_google_fonts_is_not_in_use(): void {
 		add_filter( 'rm_cc_elementor_active', '__return_true' );
 		$this->assertStringNotContainsString( 'rm-cc-fonts-hint', $this->services_tab() );

@@ -109,6 +109,18 @@ final class Services {
 		foreach ( array_keys( self::detected() ) as $key ) {
 			$add( (string) $key, 'detected' );
 		}
+		if ( self::elementor_active() ) {
+			$add( 'elementor', 'auto' );
+			$last                     = count( $out ) - 1;
+			$out[ $last ]['provider'] = (string) wp_parse_url( home_url(), PHP_URL_HOST );
+			if ( defined( 'ELEMENTOR_PRO_VERSION' ) ) {
+				$out[ $last ]['cookies'][] = array(
+					'name'     => '*-evergreen_due_date',
+					'duration' => __( 'Until deleted (browser storage)', 'rm-cookie-consent' ),
+					'purpose'  => __( 'Keeps the end time of evergreen countdown timers (local storage, not a cookie).', 'rm-cookie-consent' ),
+				);
+			}
+		}
 		foreach ( $settings['blocking']['custom_rules'] as $index => $rule ) {
 			$out[] = array(
 				'key'         => 'custom:' . $index,
@@ -218,7 +230,14 @@ final class Services {
 	 * Hash of the sorted key→category pairs.
 	 */
 	public static function fingerprint(): string {
-		$pairs = array_column( self::active(), 'category', 'key' );
+		// Automatic necessary entries (Elementor) never ask visitors again: the snapshot records them.
+		$chosen = array_filter(
+			self::active(),
+			static function ( $svc ) {
+				return 'auto' !== $svc['source'];
+			}
+		);
+		$pairs  = array_column( $chosen, 'category', 'key' );
 		ksort( $pairs );
 		return sha1( (string) wp_json_encode( $pairs ) );
 	}
@@ -227,7 +246,20 @@ final class Services {
 	 * Hash of everything else the snapshot records (texts, policy link).
 	 */
 	private static function text_hash(): string {
-		return sha1( (string) wp_json_encode( array( Settings::get( 'texts' ), Snapshots::policy_url(), Snapshots::privacy_url() ) ) );
+		return sha1( (string) wp_json_encode( array( Settings::get( 'texts' ), Snapshots::policy_url(), Snapshots::privacy_url(), self::auto_keys() ) ) );
+	}
+
+	/**
+	 * Keys of the automatic entries in use.
+	 */
+	private static function auto_keys(): array {
+		$keys = array();
+		foreach ( self::active() as $svc ) {
+			if ( 'auto' === $svc['source'] ) {
+				$keys[] = $svc['key'];
+			}
+		}
+		return $keys;
 	}
 
 	/**

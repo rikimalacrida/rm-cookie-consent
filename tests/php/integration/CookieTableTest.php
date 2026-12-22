@@ -56,6 +56,15 @@ class CookieTableTest extends \WP_UnitTestCase {
 		$this->assertStringNotContainsString( 'only uses technical cookies', CookieTable::render() );
 	}
 
+	public function test_elementor_browser_storage_listed_as_necessary(): void {
+		add_filter( 'rm_cc_elementor_active', '__return_true' );
+		$rows = CookieTable::rows();
+		$html = CookieTable::render();
+		remove_filter( 'rm_cc_elementor_active', '__return_true' );
+		$this->assertContains( 'elementor', array_column( $rows['necessary'], 'name' ) );
+		$this->assertStringContainsString( 'only uses technical cookies', $html );
+	}
+
 	public function test_only_technical_message(): void {
 		$html = CookieTable::render();
 		$this->assertStringContainsString( 'This site only uses technical cookies.', $html );

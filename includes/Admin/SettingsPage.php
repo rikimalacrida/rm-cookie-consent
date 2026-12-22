@@ -318,6 +318,9 @@ final class SettingsPage {
 		printf( '<input type="hidden" name="%s" value="">', esc_attr( Fields::name( 'blocking.enabled_services' ) . '[]' ) );
 		echo '<table class="widefat striped rm-cc-services"><thead><tr><th scope="col">' . esc_html__( 'Active', 'rm-cookie-consent' ) . '</th><th scope="col">' . esc_html__( 'Service', 'rm-cookie-consent' ) . '</th><th scope="col">' . esc_html__( 'Category', 'rm-cookie-consent' ) . '</th><th scope="col">' . esc_html__( 'Status', 'rm-cookie-consent' ) . '</th></tr></thead><tbody>';
 		foreach ( Services::catalog()->all() as $key => $entry ) {
+			if ( ! empty( $entry['auto'] ) ) {
+				continue;
+			}
 			$is_detected = isset( $detected[ $key ] );
 			$checked     = in_array( $key, $enabled, true ) || $is_detected;
 			$cat         = $settings['blocking']['service_categories'][ $key ] ?? $entry['category'];

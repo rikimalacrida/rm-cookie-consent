@@ -142,6 +142,17 @@ return array(
 			'script_src' => array( 'ajax\.googleapis\.com/ajax/libs/webfont/', '//fonts\.googleapis\.com/' ),
 		),
 	),
+	'elementor'    => array(
+		'name'        => 'Elementor',
+		'provider'    => '',
+		'category'    => 'necessary',
+		'privacy_url' => '',
+		'auto'        => true,
+		'match'       => array(),
+		'cookies'     => array(
+			array( 'elementor', __( 'Until deleted (browser storage)', 'rm-cookie-consent' ), __( 'Remembers which popups were shown and how often (local and session storage, not a cookie).', 'rm-cookie-consent' ) ),
+		),
+	),
 	'youtube'      => array(
 		'name'        => 'YouTube',
 		'provider'    => 'Google Ireland Ltd',

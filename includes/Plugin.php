@@ -42,6 +42,9 @@ final class Plugin {
 		self::maybe_upgrade();
 		add_action( 'add_option_' . Settings::OPTION, array( Services::class, 'sync' ) );
 		add_action( 'update_option_' . Settings::OPTION, array( Services::class, 'sync' ) );
+		// Automatic entries (Elementor) follow the plugins that are active.
+		add_action( 'activated_plugin', array( Services::class, 'sync' ), 20, 0 );
+		add_action( 'deactivated_plugin', array( Services::class, 'sync' ), 20, 0 );
 		add_action( 'rest_api_init', array( Rest::class, 'register' ) );
 		add_action( ConsentLog::PURGE_HOOK, array( ConsentLog::class, 'run_purge' ) );
 		Frontend::boot();

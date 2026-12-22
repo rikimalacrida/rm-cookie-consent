@@ -92,6 +92,25 @@ class ServicesTest extends \WP_UnitTestCase {
 		$this->assertTrue( Services::has_optional() );
 	}
 
+	public function test_elementor_listed_as_necessary_when_active(): void {
+		add_filter( 'rm_cc_elementor_active', '__return_true' );
+		$keys = $this->keys();
+		remove_filter( 'rm_cc_elementor_active', '__return_true' );
+		$this->assertSame( 'necessary', $keys['elementor'] ?? null );
+		$this->assertArrayNotHasKey( 'elementor', $this->keys() );
+	}
+
+	public function test_elementor_does_not_ask_visitors_again(): void {
+		$rev  = Services::revision();
+		$snap = Snapshots::current_id();
+		add_filter( 'rm_cc_elementor_active', '__return_true' );
+		do_action( 'activated_plugin', 'elementor/elementor.php', false );
+		$this->assertFalse( Services::has_optional() );
+		remove_filter( 'rm_cc_elementor_active', '__return_true' );
+		$this->assertSame( $rev, Services::revision() );
+		$this->assertGreaterThan( $snap, Snapshots::current_id(), 'the snapshot records the new necessary service' );
+	}
+
 	public function test_text_change_creates_snapshot_without_revision_bump(): void {
 		$rev  = Services::revision();
 		$snap = Snapshots::current_id();
