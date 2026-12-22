@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
-        with: { php-version: '${{ matrix.php }}', tools: composer }
+        with: { php-version: '${{ matrix.php }}', tools: composer, coverage: none } # no Xdebug: it slows PHP down and skews the timing test
       - run: composer install --no-interaction --no-plugins
       - run: composer lint
         if: matrix.php == '8.3'
