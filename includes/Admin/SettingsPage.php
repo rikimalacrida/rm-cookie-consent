@@ -314,6 +314,7 @@ final class SettingsPage {
 		$labels   = self::category_labels();
 		$dis      = Fields::$disabled ? ' disabled' : '';
 		echo '<p>' . esc_html__( 'Every service in this list is blocked until the visitor consents, even if it is not active. Activate the services the site uses so they appear in the preferences and in the cookie table.', 'rm-cookie-consent' ) . '</p>';
+		self::fonts_hint( in_array( 'google_fonts', $enabled, true ) || isset( $detected['google_fonts'] ) );
 		printf( '<input type="hidden" name="%s" value="">', esc_attr( Fields::name( 'blocking.enabled_services' ) . '[]' ) );
 		echo '<table class="widefat striped rm-cc-services"><thead><tr><th scope="col">' . esc_html__( 'Active', 'rm-cookie-consent' ) . '</th><th scope="col">' . esc_html__( 'Service', 'rm-cookie-consent' ) . '</th><th scope="col">' . esc_html__( 'Category', 'rm-cookie-consent' ) . '</th><th scope="col">' . esc_html__( 'Status', 'rm-cookie-consent' ) . '</th></tr></thead><tbody>';
 		foreach ( Services::catalog()->all() as $key => $entry ) {
@@ -377,6 +378,29 @@ final class SettingsPage {
 			);
 			echo '</template><p><button type="button" class="button" data-rm-add="rules">' . esc_html__( 'Add rule', 'rm-cookie-consent' ) . '</button></p>';
 		}
+	}
+
+	/**
+	 * Advice while Google Fonts is in use: loading the fonts from the site itself removes the
+	 * service (and the wait for consent before the fonts show).
+	 *
+	 * @param bool $in_use Google Fonts is active or detected.
+	 */
+	private static function fonts_hint( bool $in_use ): void {
+		if ( ! $in_use ) {
+			return;
+		}
+		echo '<div class="notice notice-info inline rm-cc-fonts-hint"><p>';
+		if ( Services::elementor_active() && '1' !== (string) get_option( 'elementor_local_google_fonts', '0' ) ) {
+			printf(
+				/* translators: %s: link to the Elementor performance settings. */
+				esc_html__( 'Google Fonts is in use: until visitors accept the Preferences category, the site shows its fallback fonts. Elementor can load the fonts from this site instead, so they always show and Google receives no data: turn on "Load Google Fonts Locally" in %s, then run the site analysis again.', 'rm-cookie-consent' ),
+				'<a href="' . esc_url( admin_url( 'admin.php?page=elementor-settings#tab-performance' ) ) . '">' . esc_html__( 'Elementor › Settings › Performance', 'rm-cookie-consent' ) . '</a>'
+			);
+		} else {
+			esc_html_e( 'Google Fonts is in use: until visitors accept the Preferences category, the site shows its fallback fonts. Loading the fonts from this site (from the theme, or with a local fonts plugin) removes the need for consent. If Elementor already loads them locally, the theme or another plugin still uses Google Fonts: run the site analysis to find where.', 'rm-cookie-consent' );
+		}
+		echo '</p></div>';
 	}
 
 	/**

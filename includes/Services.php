@@ -37,6 +37,18 @@ final class Services {
 	}
 
 	/**
+	 * Whether Elementor is active on this site.
+	 */
+	public static function elementor_active(): bool {
+		/**
+		 * Filters whether Elementor counts as active.
+		 *
+		 * @param bool $active Default: the Elementor constant is defined.
+		 */
+		return (bool) apply_filters( 'rm_cc_elementor_active', defined( 'ELEMENTOR_VERSION' ) );
+	}
+
+	/**
 	 * Effective category of a service key.
 	 *
 	 * @param string $key Service key.

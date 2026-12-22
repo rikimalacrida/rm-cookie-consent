@@ -28,7 +28,18 @@ final class CookieTable {
 			/* translators: %d: number of days. */
 			'duration' => sprintf( _n( '%d day', '%d days', (int) Settings::get( 'consent.days' ), 'rm-cookie-consent' ), (int) Settings::get( 'consent.days' ) ),
 		);
+		$catalog             = Services::catalog();
 		foreach ( Services::active() as $svc ) {
+			$entry = $catalog->find( $svc['key'] );
+			if ( array() === $svc['cookies'] && ! empty( $entry['table_note'] ) ) {
+				// No cookies, but the service still receives data (e.g. Google Fonts and the IP address).
+				$rows[ $svc['category'] ][] = array(
+					'name'     => $svc['name'],
+					'provider' => $svc['provider'],
+					'purpose'  => (string) $entry['table_note'],
+					'duration' => '—',
+				);
+			}
 			foreach ( $svc['cookies'] as $cookie ) {
 				$rows[ $svc['category'] ][] = array(
 					'name'     => (string) $cookie['name'],

@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Catalog {
 
-	const KINDS = array( 'script_src', 'inline', 'iframe_src', 'img_src' );
+	const KINDS = array( 'script_src', 'inline', 'iframe_src', 'img_src', 'link_href', 'style' );
 
 	/**
 	 * Entries keyed by service key.
@@ -153,6 +153,24 @@ final class Catalog {
 	 */
 	public function match_img( string $src ): ?string {
 		return $this->first( 'img_src', $src );
+	}
+
+	/**
+	 * Match the href of a link element (stylesheets, preconnect, preload).
+	 *
+	 * @param string $href Href.
+	 */
+	public function match_link( string $href ): ?string {
+		return $this->first( 'link_href', $href );
+	}
+
+	/**
+	 * Match the content of a style element (@import, @font-face).
+	 *
+	 * @param string $css CSS.
+	 */
+	public function match_style( string $css ): ?string {
+		return '' === trim( $css ) ? null : $this->first( 'style', $css );
 	}
 
 	/**

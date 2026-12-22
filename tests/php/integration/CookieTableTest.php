@@ -48,6 +48,14 @@ class CookieTableTest extends \WP_UnitTestCase {
 		$this->assertMatchesRegularExpression( '~data-rm-cat="marketing".*?<td>_px</td><td>Pixel X</td>~s', CookieTable::render() );
 	}
 
+	public function test_service_without_cookies_explains_what_it_sends(): void {
+		update_option( Settings::OPTION, Settings::merge( Settings::all(), array( 'blocking' => array( 'enabled_services' => array( 'google_fonts' ) ) ) ) );
+		$rows = CookieTable::rows();
+		$this->assertSame( 'Google Fonts', $rows['preferences'][0]['name'] );
+		$this->assertStringContainsString( 'IP address', $rows['preferences'][0]['purpose'] );
+		$this->assertStringNotContainsString( 'only uses technical cookies', CookieTable::render() );
+	}
+
 	public function test_only_technical_message(): void {
 		$html = CookieTable::render();
 		$this->assertStringContainsString( 'This site only uses technical cookies.', $html );

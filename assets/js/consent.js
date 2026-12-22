@@ -150,6 +150,7 @@
 			w.gtag('consent', 'update', w.rmConsentModeMap(state.cats));
 		}
 		tellWpConsent();
+		activateStyles();
 		activateScripts();
 		updatePlaceholders();
 	}
@@ -221,6 +222,38 @@
 		}
 		if (!running) {
 			next();
+		}
+	}
+
+	/* Stylesheets and style blocks (e.g. Google Fonts): no order to keep, they load at once. */
+	function activateStyles() {
+		var links = d.querySelectorAll('link[data-rm-href][data-rm-category]');
+		for (var i = 0; i < links.length; i++) {
+			if (has(links[i].getAttribute('data-rm-category'))) {
+				links[i].setAttribute('href', links[i].getAttribute('data-rm-href'));
+				links[i].removeAttribute('data-rm-href');
+				links[i].removeAttribute('data-rm-category');
+				links[i].removeAttribute('data-rm-service');
+			}
+		}
+		var styles = d.querySelectorAll('style[type="text/plain"][data-rm-category]');
+		for (var j = 0; j < styles.length; j++) {
+			var el = styles[j];
+			if (!has(el.getAttribute('data-rm-category'))) {
+				continue;
+			}
+			var s = d.createElement('style');
+			for (var k = 0; k < el.attributes.length; k++) {
+				var a = el.attributes[k];
+				if (a.name !== 'type' && a.name.indexOf('data-rm-') !== 0) {
+					s.setAttribute(a.name, a.value);
+				}
+			}
+			if (el.nonce) {
+				s.nonce = el.nonce;
+			}
+			s.textContent = el.textContent;
+			el.parentNode.replaceChild(s, el);
 		}
 	}
 

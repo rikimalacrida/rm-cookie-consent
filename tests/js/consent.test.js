@@ -361,3 +361,29 @@ test('elementor lightbox video replaced by a placeholder until consent', () => {
   assert.strictEqual(ov.style.display, '');
   assert.strictEqual(env.d.querySelectorAll('.rm-cc-placeholder').length, 0);
 });
+
+test('google fonts stylesheets and styles stay inert until preferences are granted', () => {
+  const body =
+    '<link id="gf" rel="stylesheet" media="all" data-rm-href="https://fonts.googleapis.com/css?family=Roboto" data-rm-category="preferences" data-rm-service="google_fonts">' +
+    '<style id="gs" type="text/plain" media="screen" data-rm-category="preferences" data-rm-service="google_fonts">@import url(https://fonts.googleapis.com/css2?family=Lato);</style>';
+  const env = load({ body });
+  assert.strictEqual(env.d.getElementById('gf').getAttribute('href'), null);
+  env.w.rmConsent.save({ statistics: true });
+  assert.strictEqual(env.d.getElementById('gf').getAttribute('href'), null, 'statistics does not load fonts');
+  env.w.rmConsent.save({ preferences: true });
+  const link = env.d.getElementById('gf');
+  assert.strictEqual(link.getAttribute('href'), 'https://fonts.googleapis.com/css?family=Roboto');
+  assert.strictEqual(link.hasAttribute('data-rm-href'), false);
+  assert.strictEqual(link.getAttribute('media'), 'all');
+  const style = env.d.getElementById('gs');
+  assert.strictEqual(style.getAttribute('type'), null, 'live style element');
+  assert.strictEqual(style.getAttribute('media'), 'screen');
+  assert.strictEqual(style.textContent, '@import url(https://fonts.googleapis.com/css2?family=Lato);');
+  assert.strictEqual(style.hasAttribute('data-rm-category'), false);
+});
+
+test('stored consent loads google fonts at page load', () => {
+  const body = '<link id="gf" rel="stylesheet" data-rm-href="https://fonts.googleapis.com/css?family=Roboto" data-rm-category="preferences" data-rm-service="google_fonts">';
+  const env = load({ body, cookie: state({ cats: { preferences: 1, statistics: 0, marketing: 0 } }) });
+  assert.strictEqual(env.d.getElementById('gf').getAttribute('href'), 'https://fonts.googleapis.com/css?family=Roboto');
+});

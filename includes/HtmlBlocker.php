@@ -22,7 +22,12 @@ final class HtmlBlocker {
 	 * Elements the scanner hands over, left to right: a script's or noscript's content is
 	 * consumed whole, so tags written inside JavaScript strings are never treated as real tags.
 	 */
-	const ELEMENTS = array( 'script', 'noscript', 'iframe' );
+	const ELEMENTS = array( 'script', 'noscript', 'iframe', 'link', 'style' );
+
+	/**
+	 * Elements matched by their opening tag alone (no content, or none we read).
+	 */
+	const OPEN_ONLY = array( 'iframe', 'link' );
 
 	const JS_TYPES       = array( '', 'text/javascript', 'application/javascript', 'module', 'text/ecmascript', 'application/ecmascript', 'application/x-javascript', 'text/x-javascript' );
 	const PLAIN_JS_TYPES = array( '', 'text/javascript', 'application/javascript', 'application/x-javascript', 'text/x-javascript' );
@@ -97,6 +102,12 @@ final class HtmlBlocker {
 				if ( 0 === stripos( $token, '<script' ) ) {
 					return $this->block_script( $token, $category, $service_key, true );
 				}
+				if ( 0 === stripos( $token, '<link' ) ) {
+					return $this->block_link( $token, $category, $service_key );
+				}
+				if ( 0 === stripos( $token, '<style' ) ) {
+					return $token;
+				}
 				return $this->block_iframe( $token, $category, $service_key );
 			}
 		);
@@ -136,7 +147,7 @@ final class HtmlBlocker {
 				break;
 			}
 			$end = $open_end + 1;
-			if ( 'iframe' !== $name ) {
+			if ( ! in_array( $name, self::OPEN_ONLY, true ) ) {
 				$close = stripos( $html, '</' . $name, $end );
 				$gt    = false === $close ? false : strpos( $html, '>', $close );
 				if ( false === $gt ) {
@@ -220,7 +231,91 @@ final class HtmlBlocker {
 		if ( 0 === stripos( $token, '<script' ) ) {
 			return $this->on_script( $token );
 		}
+		if ( 0 === stripos( $token, '<link' ) ) {
+			return $this->on_link( $token );
+		}
+		if ( 0 === stripos( $token, '<style' ) ) {
+			return $this->on_style( $token );
+		}
 		return $this->on_iframe( $token );
+	}
+
+	/**
+	 * Link element (stylesheet, preconnect, preload...).
+	 *
+	 * @param string $token Tag.
+	 */
+	private function on_link( string $token ): string {
+		$attrs = self::parse_attrs( $token );
+		$href  = self::attr( $attrs, 'href' );
+		if ( $this->skip( $attrs ) || null === $href || '' === $href ) {
+			return $token;
+		}
+		$key = $this->catalog->match_link( html_entity_decode( $href, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
+		if ( null === $key ) {
+			return $token;
+		}
+		$this->found[] = $key;
+		$category      = ( $this->category_for )( $key );
+		if ( 'necessary' === $category ) {
+			return $token;
+		}
+		return $this->block_link( $token, $category, $key );
+	}
+
+	/**
+	 * Style element whose CSS loads a known service (e.g. @import of Google Fonts).
+	 *
+	 * @param string $token Whole element.
+	 */
+	private function on_style( string $token ): string {
+		$open  = self::opening_tag( $token );
+		$attrs = self::parse_attrs( $open );
+		if ( $this->skip( $attrs ) ) {
+			return $token;
+		}
+		$type = self::normalize_type( (string) self::attr( $attrs, 'type' ) );
+		if ( '' !== $type && 'text/css' !== $type ) {
+			return $token;
+		}
+		$css = preg_replace( '~</style\s*>$~i', '', (string) substr( $token, strlen( $open ) ) );
+		$key = $this->catalog->match_style( (string) $css );
+		if ( null === $key ) {
+			return $token;
+		}
+		$this->found[] = $key;
+		$category      = ( $this->category_for )( $key );
+		if ( 'necessary' === $category ) {
+			return $token;
+		}
+		$new = array( array( 'type', 'text/plain' ) );
+		foreach ( self::without( $attrs, array( 'type' ) ) as $pair ) {
+			$new[] = $pair;
+		}
+		$new[] = array( 'data-rm-category', $category );
+		$new[] = array( 'data-rm-service', $key );
+		return self::build_tag( 'style', $new ) . substr( $token, strlen( $open ) );
+	}
+
+	/**
+	 * Rebuild a link tag without href (data-rm-href keeps it for after consent).
+	 *
+	 * @param string $token    Tag.
+	 * @param string $category Category.
+	 * @param string $key      Service key.
+	 */
+	private function block_link( string $token, string $category, string $key ): string {
+		$attrs = self::parse_attrs( $token );
+		if ( $this->skip( $attrs ) || null === self::attr( $attrs, 'href' ) ) {
+			return $token;
+		}
+		$new = array();
+		foreach ( $attrs as $pair ) {
+			$new[] = 'href' === strtolower( $pair[0] ) ? array( 'data-rm-href', $pair[1] ) : $pair;
+		}
+		$new[] = array( 'data-rm-category', $category );
+		$new[] = array( 'data-rm-service', $key );
+		return self::build_tag( 'link', $new );
 	}
 
 	/**

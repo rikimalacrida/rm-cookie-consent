@@ -162,6 +162,32 @@ class AdminTest extends \WP_UnitTestCase {
 		$this->assertStringContainsString( 'rm-cc-notice-policy', get_echo( array( Admin::class, 'notices' ) ) );
 	}
 
+	private function services_tab(): string {
+		$_GET['tab'] = 'services';
+		$html        = get_echo( array( \RM\CookieConsent\Admin\SettingsPage::class, 'render' ) );
+		unset( $_GET['tab'] );
+		return $html;
+	}
+
+	public function test_google_fonts_hint_points_to_elementor_local_fonts(): void {
+		add_filter( 'rm_cc_elementor_active', '__return_true' );
+		update_option( 'elementor_local_google_fonts', '0' );
+		update_option( 'rm_cc_detected', array( 'google_fonts' => array( 'first_seen' => time(), 'url' => home_url( '/' ) ) ) );
+		$html = $this->services_tab();
+		$this->assertStringContainsString( 'rm-cc-fonts-hint', $html );
+		$this->assertStringContainsString( 'page=elementor-settings#tab-performance', $html );
+		update_option( 'elementor_local_google_fonts', '1' );
+		$this->assertStringNotContainsString( 'page=elementor-settings#tab-performance', $this->services_tab() );
+		remove_filter( 'rm_cc_elementor_active', '__return_true' );
+		delete_option( 'elementor_local_google_fonts' );
+	}
+
+	public function test_no_fonts_hint_when_google_fonts_is_not_in_use(): void {
+		add_filter( 'rm_cc_elementor_active', '__return_true' );
+		$this->assertStringNotContainsString( 'rm-cc-fonts-hint', $this->services_tab() );
+		remove_filter( 'rm_cc_elementor_active', '__return_true' );
+	}
+
 	public function test_saving_enabled_service_clears_detected_entry(): void {
 		Services::record_detected( array( 'clarity' ), home_url( '/' ) );
 		$rev = Services::revision();

@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
 $rm_cc_google_privacy = 'https://policies.google.com/privacy';
 
 return array(
-	'google_ads'  => array(
+	'google_ads'   => array(
 		'name'        => 'Google Ads',
 		'provider'    => 'Google Ireland Ltd',
 		'category'    => 'marketing',
@@ -29,7 +29,7 @@ return array(
 			array( 'IDE', __( '13 months', 'rm-cookie-consent' ), __( 'Shows and measures personalised ads (doubleclick.net).', 'rm-cookie-consent' ) ),
 		),
 	),
-	'ga4'         => array(
+	'ga4'          => array(
 		'name'        => 'Google Analytics 4',
 		'provider'    => 'Google Ireland Ltd',
 		'category'    => 'statistics',
@@ -43,7 +43,7 @@ return array(
 			array( '_ga_*', __( '2 years', 'rm-cookie-consent' ), __( 'Keeps the state of the statistics session.', 'rm-cookie-consent' ) ),
 		),
 	),
-	'gtm'         => array(
+	'gtm'          => array(
 		'name'        => 'Google Tag Manager',
 		'provider'    => 'Google Ireland Ltd',
 		'category'    => 'statistics',
@@ -57,7 +57,7 @@ return array(
 			array( '_dc_gtm_*', __( '1 minute', 'rm-cookie-consent' ), __( 'Limits the rate of requests from tags.', 'rm-cookie-consent' ) ),
 		),
 	),
-	'meta_pixel'  => array(
+	'meta_pixel'   => array(
 		'name'        => 'Meta Pixel',
 		'provider'    => 'Meta Platforms Ireland Ltd',
 		'category'    => 'marketing',
@@ -72,7 +72,7 @@ return array(
 			array( 'fr', __( '3 months', 'rm-cookie-consent' ), __( 'Shows and measures ads (facebook.com).', 'rm-cookie-consent' ) ),
 		),
 	),
-	'clarity'     => array(
+	'clarity'      => array(
 		'name'        => 'Microsoft Clarity',
 		'provider'    => 'Microsoft Ireland Operations Ltd',
 		'category'    => 'statistics',
@@ -86,7 +86,7 @@ return array(
 			array( '_clsk', __( '1 day', 'rm-cookie-consent' ), __( 'Groups page views into one session recording.', 'rm-cookie-consent' ) ),
 		),
 	),
-	'hotjar'      => array(
+	'hotjar'       => array(
 		'name'        => 'Hotjar',
 		'provider'    => 'Hotjar Ltd',
 		'category'    => 'statistics',
@@ -100,7 +100,7 @@ return array(
 			array( '_hjSession_*', __( '30 minutes', 'rm-cookie-consent' ), __( 'Keeps data of the current session.', 'rm-cookie-consent' ) ),
 		),
 	),
-	'linkedin'    => array(
+	'linkedin'     => array(
 		'name'        => 'LinkedIn Insight Tag',
 		'provider'    => 'LinkedIn Ireland Unlimited Company',
 		'category'    => 'marketing',
@@ -115,7 +115,7 @@ return array(
 			array( 'bcookie', __( '1 year', 'rm-cookie-consent' ), __( 'Identifies the browser (linkedin.com).', 'rm-cookie-consent' ) ),
 		),
 	),
-	'tiktok'      => array(
+	'tiktok'       => array(
 		'name'        => 'TikTok Pixel',
 		'provider'    => 'TikTok Technology Ltd',
 		'category'    => 'marketing',
@@ -129,7 +129,20 @@ return array(
 			array( '_ttp', __( '13 months', 'rm-cookie-consent' ), __( 'Measures and improves TikTok ads.', 'rm-cookie-consent' ) ),
 		),
 	),
-	'youtube'     => array(
+	'google_fonts' => array(
+		'name'        => 'Google Fonts',
+		'provider'    => 'Google Ireland Ltd',
+		'category'    => 'preferences',
+		'privacy_url' => $rm_cc_google_privacy,
+		'note'        => __( 'No cookies, but each visit sends the visitor\'s IP address to Google. Better: load the fonts from your own site (Elementor: Settings › Performance › Load Google Fonts locally).', 'rm-cookie-consent' ),
+		'table_note'  => __( 'Loads the fonts from Google servers: no cookies, but the visitor\'s IP address reaches Google.', 'rm-cookie-consent' ),
+		'match'       => array(
+			'link_href'  => array( '//fonts\.(?:googleapis|gstatic)\.com/' ),
+			'style'      => array( '//fonts\.(?:googleapis|gstatic)\.com/' ),
+			'script_src' => array( 'ajax\.googleapis\.com/ajax/libs/webfont/', '//fonts\.googleapis\.com/' ),
+		),
+	),
+	'youtube'      => array(
 		'name'        => 'YouTube',
 		'provider'    => 'Google Ireland Ltd',
 		'category'    => 'marketing',
@@ -143,7 +156,7 @@ return array(
 			array( 'VISITOR_INFO1_LIVE', __( '6 months', 'rm-cookie-consent' ), __( 'Estimates bandwidth and personalises recommendations.', 'rm-cookie-consent' ) ),
 		),
 	),
-	'vimeo'       => array(
+	'vimeo'        => array(
 		'name'        => 'Vimeo',
 		'provider'    => 'Vimeo.com Inc.',
 		'category'    => 'statistics',
@@ -156,7 +169,7 @@ return array(
 			array( 'vuid', __( '2 years', 'rm-cookie-consent' ), __( 'Collects statistics on video views.', 'rm-cookie-consent' ) ),
 		),
 	),
-	'google_maps' => array(
+	'google_maps'  => array(
 		'name'        => 'Google Maps',
 		'provider'    => 'Google Ireland Ltd',
 		'category'    => 'preferences',
@@ -169,7 +182,7 @@ return array(
 			array( 'NID', __( '6 months', 'rm-cookie-consent' ), __( 'Remembers map preferences (google.com).', 'rm-cookie-consent' ) ),
 		),
 	),
-	'recaptcha'   => array(
+	'recaptcha'    => array(
 		'name'        => 'Google reCAPTCHA',
 		'provider'    => 'Google Ireland Ltd',
 		'category'    => 'necessary',
@@ -183,7 +196,7 @@ return array(
 			array( '_GRECAPTCHA', __( '6 months', 'rm-cookie-consent' ), __( 'Distinguishes people from bots.', 'rm-cookie-consent' ) ),
 		),
 	),
-	'mailchimp'   => array(
+	'mailchimp'    => array(
 		'name'        => 'Mailchimp',
 		'provider'    => 'The Rocket Science Group LLC',
 		'category'    => 'marketing',

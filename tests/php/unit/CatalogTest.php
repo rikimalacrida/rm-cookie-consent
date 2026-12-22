@@ -85,9 +85,9 @@ class CatalogTest extends TestCase {
 	}
 
 	public function test_every_entry_is_complete(): void {
-		$may_have_no_cookies = array( 'recaptcha', 'google_maps', 'vimeo' );
+		$may_have_no_cookies = array( 'recaptcha', 'google_maps', 'vimeo', 'google_fonts' );
 		$all                 = $this->catalog()->all();
-		$expected            = array( 'ga4', 'gtm', 'google_ads', 'meta_pixel', 'clarity', 'hotjar', 'linkedin', 'tiktok', 'youtube', 'vimeo', 'google_maps', 'recaptcha', 'mailchimp' );
+		$expected            = array( 'ga4', 'gtm', 'google_ads', 'meta_pixel', 'clarity', 'hotjar', 'linkedin', 'tiktok', 'youtube', 'vimeo', 'google_maps', 'recaptcha', 'mailchimp', 'google_fonts' );
 		foreach ( $expected as $key ) {
 			$this->assertArrayHasKey( $key, $all, $key );
 		}
@@ -99,6 +99,9 @@ class CatalogTest extends TestCase {
 			$this->assertContains( $entry['category'], array( 'necessary', 'preferences', 'statistics', 'marketing' ) );
 			if ( ! in_array( $key, $may_have_no_cookies, true ) ) {
 				$this->assertNotEmpty( $entry['cookies'], "$key has cookies" );
+			}
+			if ( array() === $entry['cookies'] && 'google_fonts' === $key ) {
+				$this->assertNotEmpty( $entry['table_note'] ?? '', "$key explains in the cookie table what it does without cookies" );
 			}
 			foreach ( $entry['match'] as $kind => $patterns ) {
 				foreach ( $patterns as $pattern ) {

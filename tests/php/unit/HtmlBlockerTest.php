@@ -29,6 +29,54 @@ class HtmlBlockerTest extends TestCase {
 		$this->assertSame( array( 'ga4' ), $r->found() );
 	}
 
+	public function test_google_fonts_stylesheet_blocked_until_preferences_consent(): void {
+		$r = $this->blocker()->rewrite( "<link rel='stylesheet' id='elementor-gf-roboto-css' href='https://fonts.googleapis.com/css?family=Roboto:400&#038;display=swap' media='all' />" );
+		$this->assertStringNotContainsString( ' href=', $r->html() );
+		$this->assertStringContainsString( 'data-rm-href="https://fonts.googleapis.com/css?family=Roboto:400&#038;display=swap"', $r->html() );
+		$this->assertStringContainsString( 'data-rm-category="preferences"', $r->html() );
+		$this->assertStringContainsString( 'data-rm-service="google_fonts"', $r->html() );
+		$this->assertStringContainsString( "id=\"elementor-gf-roboto-css\"", $r->html() );
+		$this->assertSame( array( 'google_fonts' ), $r->found() );
+	}
+
+	public function test_google_fonts_preconnect_blocked(): void {
+		$r = $this->blocker()->rewrite( '<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin>' );
+		$this->assertStringNotContainsString( ' href=', $r->html() );
+		$this->assertStringContainsString( 'data-rm-service="google_fonts"', $r->html() );
+	}
+
+	public function test_other_links_untouched(): void {
+		$html = '<link rel="stylesheet" href="https://example.com/wp-content/themes/x/style.css"><link rel="icon" href="/favicon.ico"><link rel="stylesheet">';
+		$r    = $this->blocker()->rewrite( $html );
+		$this->assertSame( $html, $r->html() );
+		$this->assertSame( array(), $r->found() );
+	}
+
+	public function test_style_importing_google_fonts_made_inert(): void {
+		$css = "@import url('https://fonts.googleapis.com/css2?family=Lato');\nbody{font-family:Lato}";
+		$r   = $this->blocker()->rewrite( '<style id="theme-fonts">' . $css . '</style>' );
+		$this->assertStringContainsString( '>' . $css . '</style>', $r->html() );
+		$this->assertMatchesRegularExpression( '~<style type="text/plain" id="theme-fonts" data-rm-category="preferences" data-rm-service="google_fonts">~', $r->html() );
+	}
+
+	public function test_plain_style_and_svg_gradients_untouched(): void {
+		$html = '<style>body{color:red}</style><svg><linearGradient id="g"></linearGradient><stop/></svg>';
+		$this->assertSame( $html, $this->blocker()->rewrite( $html )->html() );
+	}
+
+	public function test_webfont_loader_script_blocked(): void {
+		$r = $this->blocker()->rewrite( '<script src="https://ajax.googleapis.com/ajax/libs/webfont/1.6.26/webfont.js"></script>' );
+		$this->assertStringContainsString( 'data-rm-service="google_fonts"', $r->html() );
+	}
+
+	public function test_google_fonts_left_alone_when_its_category_is_necessary(): void {
+		$blocker = new HtmlBlocker( new Catalog(), static function (): string { return 'necessary'; } );
+		$html    = '<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto">';
+		$r       = $blocker->rewrite( $html );
+		$this->assertSame( $html, $r->html() );
+		$this->assertSame( array( 'google_fonts' ), $r->found() );
+	}
+
 	public function test_inline_script_blocked_and_content_untouched(): void {
 		$body = "\n!function(f,b,e,v,n,t,s){if(f.fbq)return;}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');\nfbq('init','1'); var a = \"<b>&amp;</b>\";\n";
 		$r    = $this->blocker()->rewrite( '<script>' . $body . '</script>' );
