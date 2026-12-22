@@ -47,6 +47,9 @@ final class Plugin {
 		Frontend::boot();
 		OutputBuffer::boot();
 		WpConsentApi::boot();
+		if ( is_admin() ) {
+			Admin\Admin::boot();
+		}
 		do_action( 'rm_cc_booted' );
 	}
 

@@ -191,6 +191,18 @@ final class Services {
 	}
 
 	/**
+	 * Drop detected entries the admin has since enabled.
+	 */
+	private static function prune_detected(): void {
+		$detected = self::detected();
+		$enabled  = (array) Settings::get( 'blocking.enabled_services', array() );
+		$kept     = array_diff_key( $detected, array_flip( $enabled ) );
+		if ( count( $kept ) !== count( $detected ) ) {
+			update_option( self::DETECTED_OPTION, $kept, false );
+		}
+	}
+
+	/**
 	 * Hash of the sorted key→category pairs.
 	 */
 	public static function fingerprint(): string {
@@ -217,6 +229,7 @@ final class Services {
 	 * Compare the current state with the stored one and record a new revision or snapshot.
 	 */
 	public static function sync(): void {
+		self::prune_detected();
 		$fingerprint = self::fingerprint();
 		$text_hash   = self::text_hash();
 		$stored_fp   = get_option( self::FINGERPRINT_OPTION, null );

@@ -156,4 +156,35 @@ class SettingsTest extends \WP_UnitTestCase {
 		$this->assertFalse( $out['show_close'] );
 		$this->assertArrayNotHasKey( '_bools', $out );
 	}
+
+	public function test_custom_service_cookies_text_parsed(): void {
+		$out = Settings::sanitize(
+			array(
+				'blocking' => array(
+					'custom_services' => array(
+						'_' => '',
+						array(
+							'name'         => 'Pixel',
+							'category'     => 'marketing',
+							'cookies_text' => "_px | 1 year | Tracks visits\n\n  _py|30 days|Other  \n",
+						),
+					),
+				),
+			),
+			Settings::defaults()
+		);
+		$cookies = $out['blocking']['custom_services'][0]['cookies'];
+		$this->assertSame( array( 'name' => '_px', 'provider' => '', 'purpose' => 'Tracks visits', 'duration' => '1 year' ), $cookies[0] );
+		$this->assertSame( '_py', $cookies[1]['name'] );
+		$this->assertCount( 2, $cookies );
+	}
+
+	public function test_empty_list_sentinels_clear_lists(): void {
+		$current                                = Settings::defaults();
+		$current['blocking']['custom_rules'][]  = array( 'label' => 'a', 'pattern' => 'x.com', 'category' => 'marketing' );
+		$current['blocking']['enabled_services'] = array( 'ga4' );
+		$out = Settings::sanitize( array( 'blocking' => array( 'custom_rules' => array( '_' => '' ), 'enabled_services' => array( '' ) ) ), $current );
+		$this->assertSame( array(), $out['blocking']['custom_rules'] );
+		$this->assertSame( array(), $out['blocking']['enabled_services'] );
+	}
 }

@@ -1,0 +1,8 @@
+.rm-cc-admin .rm-cc-services td,
+.rm-cc-admin .rm-cc-services th { vertical-align: middle; }
+.rm-cc-admin .rm-cc-services td:first-child,
+.rm-cc-admin .rm-cc-services th:first-child { width: 4.5em; text-align: center; }
+.rm-cc-admin .rm-cc-repeater { margin-top: 8px; }
+.rm-cc-admin .rm-cc-service-box { max-width: 880px; margin: 0 0 16px; padding: 12px 16px; background: #fff; border: 1px solid #c3c4c7; border-radius: 4px; }
+.rm-cc-admin .rm-cc-service-box textarea.code { font-family: Consolas, Monaco, monospace; font-size: 12px; }
+.rm-cc-admin .notice.inline { margin: 12px 0; }

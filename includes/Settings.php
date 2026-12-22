@@ -372,7 +372,7 @@ final class Settings {
 				'category' => self::category( $svc['category'] ?? '' ),
 				'head'     => $old['head'],
 				'body'     => $old['body'],
-				'cookies'  => self::sanitize_cookies( isset( $svc['cookies'] ) && is_array( $svc['cookies'] ) ? $svc['cookies'] : array() ),
+				'cookies'  => self::sanitize_cookies( isset( $svc['cookies_text'] ) && is_string( $svc['cookies_text'] ) ? self::parse_cookie_lines( $svc['cookies_text'] ) : ( isset( $svc['cookies'] ) && is_array( $svc['cookies'] ) ? $svc['cookies'] : array() ) ),
 			);
 			if ( $can_code ) {
 				foreach ( array( 'head', 'body' ) as $field ) {
@@ -382,6 +382,27 @@ final class Settings {
 				}
 			}
 			$out[] = $entry;
+		}
+		return $out;
+	}
+
+	/**
+	 * Parse "name | duration | purpose" lines from the admin textarea.
+	 *
+	 * @param string $text Lines.
+	 */
+	private static function parse_cookie_lines( string $text ): array {
+		$out = array();
+		foreach ( preg_split( '/\r\n|\r|\n/', $text ) as $line ) {
+			$parts = array_map( 'trim', explode( '|', $line ) );
+			if ( '' === $parts[0] ) {
+				continue;
+			}
+			$out[] = array(
+				'name'     => $parts[0],
+				'duration' => $parts[1] ?? '',
+				'purpose'  => $parts[2] ?? '',
+			);
 		}
 		return $out;
 	}
