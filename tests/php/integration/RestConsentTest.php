@@ -83,8 +83,27 @@ class RestConsentTest extends \WP_UnitTestCase {
 		$this->assertSame( 400, $this->post( $body )->get_status() );
 	}
 
-	public function test_rate_limit_429_after_20_requests_per_minute_per_ip(): void {
-		for ( $i = 0; $i < 20; $i++ ) {
+	public function test_many_visitors_behind_one_network_are_all_logged(): void {
+		// Mobile carriers and offices put many visitors behind one /24: each must be logged.
+		for ( $i = 0; $i < 60; $i++ ) {
+			$this->assertSame( 201, $this->post( $this->body() )->get_status(), "visitor $i" );
+		}
+	}
+
+	public function test_rate_limit_per_consent_id(): void {
+		$body = $this->body();
+		for ( $i = 0; $i < 10; $i++ ) {
+			$this->assertSame( 201, $this->post( $body )->get_status(), "request $i" );
+		}
+		$this->assertSame( 429, $this->post( $body )->get_status() );
+		$this->assertSame( 201, $this->post( $this->body() )->get_status(), 'another visitor is not limited' );
+	}
+
+	public function test_rate_limit_per_network(): void {
+		add_filter( 'rm_cc_network_rate_limit', static function () {
+			return 30;
+		} );
+		for ( $i = 0; $i < 30; $i++ ) {
 			$this->assertSame( 201, $this->post( $this->body() )->get_status(), "request $i" );
 		}
 		$this->assertSame( 429, $this->post( $this->body() )->get_status() );

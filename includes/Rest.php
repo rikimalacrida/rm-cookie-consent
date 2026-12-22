@@ -14,10 +14,11 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Rest {
 
-	const NAMESPACE_V1 = 'rm-cc/v1';
-	const METHODS      = array( 'banner', 'preferences', 'placeholder', 'close', 'info' );
-	const MAX_BODY     = 4096;
-	const RATE_LIMIT   = 20;
+	const NAMESPACE_V1       = 'rm-cc/v1';
+	const METHODS            = array( 'banner', 'preferences', 'placeholder', 'close', 'info' );
+	const MAX_BODY           = 4096;
+	const ID_RATE_LIMIT      = 10;
+	const NETWORK_RATE_LIMIT = 240;
 
 	/**
 	 * Register routes (rest_api_init).
@@ -85,13 +86,21 @@ final class Rest {
 			return self::error( 'Invalid url.', 400 );
 		}
 
-		$ip      = Ip::anonymize( Ip::client() );
-		$limiter = 'rm_cc_rl_' . md5( $ip );
-		$count   = (int) get_transient( $limiter );
-		if ( $count >= self::RATE_LIMIT ) {
-			return self::error( 'Too many requests.', 429 );
+		$ip = Ip::anonymize( Ip::client() );
+		// Per browser (consent id) and, much higher, per anonymized network: many real visitors
+		// share a /24 behind mobile carriers and offices, and each of their choices must be logged.
+		$limits = array(
+			'rm_cc_rl_id_' . md5( $consent_id ) => self::ID_RATE_LIMIT,
+			'rm_cc_rl_' . md5( $ip )            => (int) apply_filters( 'rm_cc_network_rate_limit', self::NETWORK_RATE_LIMIT ),
+		);
+		foreach ( $limits as $key => $max ) {
+			if ( (int) get_transient( $key ) >= $max ) {
+				return self::error( 'Too many requests.', 429 );
+			}
 		}
-		set_transient( $limiter, $count + 1, MINUTE_IN_SECONDS );
+		foreach ( array_keys( $limits ) as $key ) {
+			set_transient( $key, (int) get_transient( $key ) + 1, MINUTE_IN_SECONDS );
+		}
 
 		$ua = isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '';
 		ConsentLog::insert(
