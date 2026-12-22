@@ -57,7 +57,7 @@ final class Snapshots {
 			);
 		}
 		return array(
-			'services'   => array_map(
+			'services'    => array_map(
 				static function ( $svc ) {
 					return array(
 						'key'      => $svc['key'],
@@ -68,9 +68,9 @@ final class Snapshots {
 				},
 				Services::active()
 			),
-			'categories' => $categories,
-			'texts'      => $texts,
-			'policy_url' => self::policy_url(),
+			'categories'  => $categories,
+			'texts'       => $texts,
+			'policy_url'  => self::policy_url(),
 			'privacy_url' => self::privacy_url(),
 		);
 	}
