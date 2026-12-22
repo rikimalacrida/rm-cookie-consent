@@ -48,6 +48,8 @@ final class Plugin {
 		OutputBuffer::boot();
 		WpConsentApi::boot();
 		Shortcodes::boot();
+		Multilingual::boot();
+		Updater::boot();
 		Elementor\Integration::boot();
 		if ( is_admin() ) {
 			Admin\Admin::boot();

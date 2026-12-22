@@ -1,14 +1,15 @@
+# Files left out of the release zip (bin/build-zip.sh).
 .git
 .github
 .gitignore
 .distignore
 .superpowers
+.phpunit.result.cache
 bin
 build
 docs
 node_modules
 tests
-assets/js/head.js.map
 composer.json
 composer.lock
 package.json
@@ -16,4 +17,5 @@ package-lock.json
 phpcs.xml.dist
 phpunit-unit.xml.dist
 phpunit-integration.xml.dist
-.phpunit.result.cache
+*.zip
+elementor-pro*

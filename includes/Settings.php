@@ -192,7 +192,20 @@ final class Settings {
 			$out[ $group ] = self::{'sanitize_' . $group}( $input[ $group ], $out[ $group ] );
 		}
 
+		// Texts equal to the default are not stored, so they follow the site language.
+		$out['texts'] = array_diff_assoc( $out['texts'], self::default_texts() );
+		if ( array() === $out['texts'] ) {
+			unset( $out['texts'] );
+		}
+
 		return $out;
+	}
+
+	/**
+	 * Visitor texts for output: saved over defaults, then translated by multilingual plugins.
+	 */
+	public static function texts(): array {
+		return (array) apply_filters( 'rm_cc_texts', (array) self::get( 'texts' ) );
 	}
 
 	/**

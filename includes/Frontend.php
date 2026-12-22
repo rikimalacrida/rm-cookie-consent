@@ -34,6 +34,7 @@ final class Frontend {
 	 */
 	public static function config(): array {
 		$s        = Settings::all();
+		$texts    = Settings::texts();
 		$active   = Services::active();
 		$services = array();
 		$cookies  = array(
@@ -79,8 +80,8 @@ final class Frontend {
 			'logUrl'            => rest_url( 'rm-cc/v1/consent' ),
 			'floatingIcon'      => (bool) $s['floating_icon'],
 			'texts'             => array(
-				'placeholder'       => $s['texts']['placeholder_text'],
-				'placeholderButton' => $s['texts']['placeholder_button'],
+				'placeholder'       => $texts['placeholder_text'],
+				'placeholderButton' => $texts['placeholder_button'],
 			),
 			'cookiesByCategory' => $cookies,
 		);
@@ -191,7 +192,7 @@ final class Frontend {
 			return;
 		}
 		$s      = Settings::all();
-		$t      = $s['texts'];
+		$t      = Settings::texts();
 		$policy = Snapshots::policy_url();
 		$by_cat = array();
 		foreach ( Services::active() as $svc ) {

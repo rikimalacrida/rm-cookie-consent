@@ -53,7 +53,7 @@ final class CookieTable {
 	 * HTML of the table.
 	 */
 	public static function render(): string {
-		$texts = Settings::get( 'texts' );
+		$texts = Settings::texts();
 		$rows  = self::rows();
 		$html  = '<div class="rm-cc-cookie-table">';
 		if ( 1 === count( $rows ) && isset( $rows['necessary'] ) ) {
