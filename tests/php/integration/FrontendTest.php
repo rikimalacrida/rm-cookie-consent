@@ -102,6 +102,48 @@ class FrontendTest extends \WP_UnitTestCase {
 		$this->assertStringNotContainsString( 'rm-cc-launcher', $html );
 	}
 
+	private function page( string $title, string $status = 'publish' ): int {
+		return self::factory()->post->create(
+			array(
+				'post_type'   => 'page',
+				'post_title'  => $title,
+				'post_status' => $status,
+			)
+		);
+	}
+
+	public function test_banner_links_cookie_policy_and_wordpress_privacy_page(): void {
+		$cookie  = $this->page( 'Cookie policy' );
+		$privacy = $this->page( 'Privacy policy' );
+		update_option( 'wp_page_for_privacy_policy', $privacy );
+		$this->save( array( 'policy_page_id' => $cookie ) );
+		$html = $this->footer();
+		$this->assertStringContainsString( '<a href="' . get_permalink( $cookie ) . '">Cookie policy</a>', $html );
+		$this->assertStringContainsString( '<a href="' . get_permalink( $privacy ) . '">Privacy policy</a>', $html );
+	}
+
+	public function test_privacy_link_not_repeated_when_it_is_the_cookie_policy_page(): void {
+		$page = $this->page( 'Privacy and cookies' );
+		update_option( 'wp_page_for_privacy_policy', $page );
+		$this->save( array( 'policy_page_id' => $page ) );
+		$html = $this->footer();
+		$this->assertStringNotContainsString( '>Privacy policy</a>', $html );
+		$this->assertStringContainsString( '>Cookie policy</a>', $html );
+	}
+
+	public function test_privacy_link_alone_when_no_cookie_policy_page(): void {
+		$privacy = $this->page( 'Privacy policy' );
+		update_option( 'wp_page_for_privacy_policy', $privacy );
+		$html = $this->footer();
+		$this->assertStringContainsString( '>Privacy policy</a>', $html );
+		$this->assertStringNotContainsString( '>Cookie policy</a>', $html );
+	}
+
+	public function test_unpublished_cookie_policy_page_is_not_linked(): void {
+		$this->save( array( 'policy_page_id' => $this->page( 'Cookie policy', 'draft' ) ) );
+		$this->assertStringNotContainsString( '>Cookie policy</a>', $this->footer() );
+	}
+
 	public function test_floating_icon(): void {
 		$this->save( array( 'floating_icon' => true ) );
 		$this->assertStringContainsString( 'class="rm-cc-launcher"', $this->footer() );

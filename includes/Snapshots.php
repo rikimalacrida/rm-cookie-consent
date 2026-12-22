@@ -71,6 +71,7 @@ final class Snapshots {
 			'categories' => $categories,
 			'texts'      => $texts,
 			'policy_url' => self::policy_url(),
+			'privacy_url' => self::privacy_url(),
 		);
 	}
 
@@ -82,8 +83,18 @@ final class Snapshots {
 		if ( $page <= 0 ) {
 			return '';
 		}
+		if ( 'publish' !== get_post_status( $page ) ) {
+			return '';
+		}
 		$url = get_permalink( $page );
 		return $url ? (string) $url : '';
+	}
+
+	/**
+	 * Privacy policy URL: the page chosen in Settings › Privacy, when published ('' otherwise).
+	 */
+	public static function privacy_url(): string {
+		return (string) get_privacy_policy_url();
 	}
 
 	/**

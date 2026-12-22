@@ -35,6 +35,19 @@ class SnapshotsTest extends \WP_UnitTestCase {
 		$this->assertNotEmpty( $snap['created_at'] );
 	}
 
+	public function test_snapshot_records_the_privacy_policy_url(): void {
+		$privacy = self::factory()->post->create( array( 'post_type' => 'page', 'post_title' => 'Privacy' ) );
+		update_option( 'wp_page_for_privacy_policy', $privacy );
+		$snap = Snapshots::get( Snapshots::create( 1, false ) );
+		$this->assertSame( get_permalink( $privacy ), $snap['data']['privacy_url'] );
+	}
+
+	public function test_draft_cookie_policy_is_not_recorded(): void {
+		$page = self::factory()->post->create( array( 'post_type' => 'page', 'post_status' => 'draft' ) );
+		update_option( Settings::OPTION, Settings::merge( Settings::all(), array( 'policy_page_id' => $page ) ) );
+		$this->assertSame( '', Snapshots::policy_url() );
+	}
+
 	public function test_get_unknown_returns_null(): void {
 		$this->assertNull( Snapshots::get( 999999 ) );
 	}

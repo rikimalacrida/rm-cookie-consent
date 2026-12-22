@@ -222,6 +222,24 @@ final class Frontend {
 	}
 
 	/**
+	 * Paragraph with the cookie policy and privacy policy links ('' when neither page is published).
+	 *
+	 * @param array $t Texts.
+	 */
+	public static function policy_links( array $t ): string {
+		$links  = array();
+		$cookie = Snapshots::policy_url();
+		$priv   = Snapshots::privacy_url();
+		if ( '' !== $cookie ) {
+			$links[] = '<a href="' . esc_url( $cookie ) . '">' . esc_html( $t['policy_link'] ) . '</a>';
+		}
+		if ( '' !== $priv && untrailingslashit( $priv ) !== untrailingslashit( $cookie ) ) {
+			$links[] = '<a href="' . esc_url( $priv ) . '">' . esc_html( $t['privacy_link'] ?? __( 'Privacy policy', 'rm-cookie-consent' ) ) . '</a>';
+		}
+		return $links ? '<p class="rm-cc-policy">' . implode( ' <span aria-hidden="true">·</span> ', $links ) . "</p>\n" : '';
+	}
+
+	/**
 	 * Banner, info banner, preferences dialog and optional launcher.
 	 */
 	public static function print_markup(): void {
@@ -230,7 +248,7 @@ final class Frontend {
 		}
 		$s      = Settings::all();
 		$t      = Settings::texts();
-		$policy = Snapshots::policy_url();
+		$policy = self::policy_links( $t );
 		$by_cat = array();
 		foreach ( Services::active() as $svc ) {
 			$by_cat[ $svc['category'] ][] = $svc['name'];
@@ -257,9 +275,7 @@ final class Frontend {
 		<?php endif; ?>
 		<h2 id="rm-cc-banner-title" class="rm-cc-title"><?php echo esc_html( $t['banner_title'] ); ?></h2>
 		<p class="rm-cc-text"><?php echo wp_kses( $t['banner_text'], $rich ); ?></p>
-		<?php if ( $policy ) : ?>
-		<p class="rm-cc-policy"><a href="<?php echo esc_url( $policy ); ?>"><?php echo esc_html( $t['policy_link'] ); ?></a></p>
-		<?php endif; ?>
+		<?php echo $policy; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built with esc_url/esc_html in policy_links(). ?>
 		<div class="rm-cc-actions">
 			<button type="button" class="<?php echo esc_attr( $btn ); ?>" data-rm-action="reject"><?php echo esc_html( $t['reject'] ); ?></button>
 			<button type="button" class="<?php echo esc_attr( $btn ); ?>" data-rm-action="accept"><?php echo esc_html( $t['accept'] ); ?></button>
@@ -269,9 +285,7 @@ final class Frontend {
 	<section class="rm-cc-banner rm-cc-banner--info" data-rm-view="info" aria-labelledby="rm-cc-info-title" hidden>
 		<h2 id="rm-cc-info-title" class="rm-cc-title"><?php echo esc_html( $t['banner_title'] ); ?></h2>
 		<p class="rm-cc-text"><?php echo wp_kses( $t['info_text'], $rich ); ?></p>
-		<?php if ( $policy ) : ?>
-		<p class="rm-cc-policy"><a href="<?php echo esc_url( $policy ); ?>"><?php echo esc_html( $t['policy_link'] ); ?></a></p>
-		<?php endif; ?>
+		<?php echo $policy; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built with esc_url/esc_html in policy_links(). ?>
 		<div class="rm-cc-actions">
 			<button type="button" class="<?php echo esc_attr( $btn ); ?>" data-rm-action="ok"><?php echo esc_html( $t['info_ok'] ); ?></button>
 		</div>

@@ -9,6 +9,7 @@ namespace RM\CookieConsent\Admin;
 
 use RM\CookieConsent\Services;
 use RM\CookieConsent\Settings;
+use RM\CookieConsent\Snapshots;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -122,6 +123,7 @@ final class Admin {
 		if ( ! current_user_can( self::CAP ) ) {
 			return;
 		}
+		self::policy_notice();
 		$dismissed = (array) get_user_meta( get_current_user_id(), self::DISMISSED_KEY, true );
 		$catalog   = Services::catalog();
 		foreach ( Services::detected() as $key => $info ) {
@@ -144,6 +146,27 @@ final class Admin {
 				esc_html__( 'Dismiss', 'rm-cookie-consent' )
 			);
 		}
+	}
+
+	/**
+	 * Warning while no published cookie policy page is chosen: the banner then has no link
+	 * to the full notice the rules require. Dashboard and this plugin's screens only.
+	 */
+	private static function policy_notice(): void {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen || ( 'dashboard' !== $screen->id && false === strpos( (string) $screen->id, 'rm-cc' ) ) ) {
+			return;
+		}
+		if ( '' !== Snapshots::policy_url() ) {
+			return;
+		}
+		printf(
+			'<div class="notice notice-warning rm-cc-notice-policy"><p><strong>%1$s</strong> %2$s <a href="%3$s">%4$s</a></p></div>',
+			esc_html__( 'Cookie Consent:', 'rm-cookie-consent' ),
+			esc_html__( 'no published cookie policy page is chosen, so the banner does not link to it. The cookie banner must link to the full cookie policy.', 'rm-cookie-consent' ),
+			esc_url( self::url( 'banner' ) ),
+			esc_html__( 'Choose the page', 'rm-cookie-consent' )
+		);
 	}
 
 	/**

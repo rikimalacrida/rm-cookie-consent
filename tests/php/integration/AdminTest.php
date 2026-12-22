@@ -146,6 +146,22 @@ class AdminTest extends \WP_UnitTestCase {
 		$this->assertSame( '', get_echo( array( Admin::class, 'notices' ) ) );
 	}
 
+	public function test_notice_when_the_cookie_policy_page_is_missing(): void {
+		$html = get_echo( array( Admin::class, 'notices' ) );
+		$this->assertStringContainsString( 'rm-cc-notice-policy', $html );
+		$this->assertStringContainsString( 'tab=banner', $html );
+		$page = self::factory()->post->create( array( 'post_type' => 'page' ) );
+		update_option( Settings::OPTION, Settings::merge( Settings::all(), array( 'policy_page_id' => $page ) ) );
+		$this->assertStringNotContainsString( 'rm-cc-notice-policy', get_echo( array( Admin::class, 'notices' ) ) );
+	}
+
+	public function test_policy_notice_only_on_the_dashboard_and_plugin_screens(): void {
+		set_current_screen( 'edit-post' );
+		$this->assertStringNotContainsString( 'rm-cc-notice-policy', get_echo( array( Admin::class, 'notices' ) ) );
+		set_current_screen( 'toplevel_page_rm-cc' );
+		$this->assertStringContainsString( 'rm-cc-notice-policy', get_echo( array( Admin::class, 'notices' ) ) );
+	}
+
 	public function test_saving_enabled_service_clears_detected_entry(): void {
 		Services::record_detected( array( 'clarity' ), home_url( '/' ) );
 		$rev = Services::revision();

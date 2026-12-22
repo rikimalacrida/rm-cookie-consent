@@ -9,6 +9,7 @@ namespace RM\CookieConsent\Admin;
 
 use RM\CookieConsent\Services;
 use RM\CookieConsent\Settings;
+use RM\CookieConsent\Snapshots;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -183,6 +184,22 @@ final class SettingsPage {
 			__( 'Cookie policy page', 'rm-cookie-consent' ),
 			static function () {
 				Fields::page_select( 'policy_page_id' );
+				$privacy = Snapshots::privacy_url();
+				echo '<p class="description">';
+				if ( '' !== $privacy ) {
+					printf(
+						/* translators: %s: link to the privacy policy page. */
+						esc_html__( 'The banner also links the privacy policy chosen in Settings › Privacy: %s', 'rm-cookie-consent' ),
+						'<a href="' . esc_url( $privacy ) . '" target="_blank" rel="noopener">' . esc_html( $privacy ) . '</a>'
+					);
+				} else {
+					printf(
+						/* translators: %s: "Settings › Privacy" link. */
+						esc_html__( 'To link the privacy policy too, publish it and choose it in %s.', 'rm-cookie-consent' ),
+						'<a href="' . esc_url( admin_url( 'options-privacy.php' ) ) . '">' . esc_html__( 'Settings › Privacy', 'rm-cookie-consent' ) . '</a>'
+					);
+				}
+				echo '</p>';
 			},
 			Fields::id( 'policy_page_id' )
 		);
@@ -194,7 +211,8 @@ final class SettingsPage {
 			'reject'                => __( 'Reject button', 'rm-cookie-consent' ),
 			'customize'             => __( 'Customize link', 'rm-cookie-consent' ),
 			'close_label'           => __( 'Close button (screen readers)', 'rm-cookie-consent' ),
-			'policy_link'           => __( 'Policy link', 'rm-cookie-consent' ),
+			'policy_link'           => __( 'Cookie policy link', 'rm-cookie-consent' ),
+			'privacy_link'          => __( 'Privacy policy link', 'rm-cookie-consent' ),
 			'info_text'             => __( 'Text when only technical cookies are used', 'rm-cookie-consent' ),
 			'info_ok'               => __( '"Got it" button', 'rm-cookie-consent' ),
 			'prefs_title'           => __( 'Preferences title', 'rm-cookie-consent' ),

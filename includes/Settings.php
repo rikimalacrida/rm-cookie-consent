@@ -86,6 +86,7 @@ final class Settings {
 			'customize'             => __( 'Customize', 'rm-cookie-consent' ),
 			'close_label'           => __( 'Close and reject non-necessary cookies', 'rm-cookie-consent' ),
 			'policy_link'           => __( 'Cookie policy', 'rm-cookie-consent' ),
+			'privacy_link'          => __( 'Privacy policy', 'rm-cookie-consent' ),
 			'info_text'             => __( 'This site only uses technical cookies, which it needs to work. We do not use statistics or marketing cookies, so your consent is not needed.', 'rm-cookie-consent' ),
 			'info_ok'               => __( 'Got it', 'rm-cookie-consent' ),
 			'prefs_title'           => __( 'Cookie preferences', 'rm-cookie-consent' ),

@@ -215,7 +215,7 @@ final class Services {
 	 * Hash of everything else the snapshot records (texts, policy link).
 	 */
 	private static function text_hash(): string {
-		return sha1( (string) wp_json_encode( array( Settings::get( 'texts' ), Snapshots::policy_url() ) ) );
+		return sha1( (string) wp_json_encode( array( Settings::get( 'texts' ), Snapshots::policy_url(), Snapshots::privacy_url() ) ) );
 	}
 
 	/**
