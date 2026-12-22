@@ -47,6 +47,8 @@ final class Plugin {
 		Frontend::boot();
 		OutputBuffer::boot();
 		WpConsentApi::boot();
+		Shortcodes::boot();
+		Elementor\Integration::boot();
 		if ( is_admin() ) {
 			Admin\Admin::boot();
 			Admin\LogPage::boot();

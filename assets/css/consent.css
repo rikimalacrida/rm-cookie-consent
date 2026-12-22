@@ -507,6 +507,31 @@
 	aspect-ratio: auto !important;
 }
 
+/* ---------- cookie table (cookie policy page) ---------- */
+
+.rm-cc-cookie-table-cat {
+	margin: 0 0 24px;
+}
+
+.rm-cc-cookie-table table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 0.9em;
+}
+
+.rm-cc-cookie-table th,
+.rm-cc-cookie-table td {
+	padding: 8px 10px;
+	text-align: left;
+	vertical-align: top;
+	border: 1px solid #d5dae1;
+}
+
+.rm-cc-cookie-table th {
+	font-weight: 600;
+	background: #f3f5f8;
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.rm-cc,
 	.rm-cc *,

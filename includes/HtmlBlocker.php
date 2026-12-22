@@ -27,6 +27,9 @@ final class HtmlBlocker {
 	const JS_TYPES       = array( '', 'text/javascript', 'application/javascript', 'module', 'text/ecmascript', 'application/ecmascript' );
 	const PLAIN_JS_TYPES = array( '', 'text/javascript', 'application/javascript' );
 
+	/** Attributes lazy loaders (Elementor, WP Rocket, lazysizes) copy into src later. */
+	const LAZY_SRC = array( 'data-lazy-load', 'data-lazy-src', 'data-src' );
+
 	/**
 	 * Catalog.
 	 *
@@ -175,7 +178,7 @@ final class HtmlBlocker {
 	 */
 	private function on_iframe( string $token ): string {
 		$attrs = self::parse_attrs( $token );
-		$src   = self::attr( $attrs, 'src' );
+		$src   = self::iframe_src( $attrs );
 		if ( $this->skip( $attrs ) || null === $src ) {
 			return $token;
 		}
@@ -235,13 +238,19 @@ final class HtmlBlocker {
 		if ( $this->skip( $attrs ) ) {
 			return $token;
 		}
-		$src = self::attr( $attrs, 'src' );
+		$src = self::iframe_src( $attrs );
 		if ( null === $src ) {
 			return $token;
 		}
-		$new = array();
+		$name = null !== self::attr( $attrs, 'src' ) ? 'src' : self::lazy_attr( $attrs );
+		$new  = array();
 		foreach ( $attrs as $pair ) {
-			$new[] = 'src' === strtolower( $pair[0] ) ? array( 'data-rm-src', $src ) : $pair;
+			$lower = strtolower( $pair[0] );
+			if ( $lower === $name ) {
+				$new[] = array( 'data-rm-src', $src );
+			} elseif ( ! in_array( $lower, self::LAZY_SRC, true ) ) {
+				$new[] = $pair;
+			}
 		}
 		if ( null === self::attr( $attrs, 'loading' ) ) {
 			$new[] = array( 'loading', 'lazy' );
@@ -249,6 +258,34 @@ final class HtmlBlocker {
 		$new[] = array( 'data-rm-category', $category );
 		$new[] = array( 'data-rm-service', $key );
 		return self::build_tag( 'iframe', $new );
+	}
+
+	/**
+	 * Iframe address: src, else a lazy-loading attribute.
+	 *
+	 * @param array $attrs Attributes.
+	 */
+	private static function iframe_src( array $attrs ): ?string {
+		$src = self::attr( $attrs, 'src' );
+		if ( null !== $src && '' !== $src && 'about:blank' !== $src ) {
+			return $src;
+		}
+		$lazy = self::lazy_attr( $attrs );
+		return null === $lazy ? null : self::attr( $attrs, $lazy );
+	}
+
+	/**
+	 * First lazy-loading attribute present.
+	 *
+	 * @param array $attrs Attributes.
+	 */
+	private static function lazy_attr( array $attrs ): ?string {
+		foreach ( self::LAZY_SRC as $name ) {
+			if ( null !== self::attr( $attrs, $name ) && '' !== self::attr( $attrs, $name ) ) {
+				return $name;
+			}
+		}
+		return null;
 	}
 
 	/**

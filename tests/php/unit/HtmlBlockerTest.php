@@ -58,6 +58,15 @@ class HtmlBlockerTest extends TestCase {
 		$this->assertSame( array( 'youtube' ), $r->found() );
 	}
 
+	public function test_lazy_iframe_attributes_blocked(): void {
+		foreach ( array( 'data-lazy-load', 'data-src', 'data-lazy-src' ) as $attr ) {
+			$r = $this->blocker()->rewrite( '<iframe class="elementor-video-iframe" ' . $attr . '="https://player.vimeo.com/video/1" allowfullscreen></iframe>' );
+			$this->assertStringContainsString( 'data-rm-src="https://player.vimeo.com/video/1"', $r->html(), $attr );
+			$this->assertStringNotContainsString( $attr . '=', $r->html(), $attr . ' removed so lazy loaders cannot set src' );
+			$this->assertSame( array( 'vimeo' ), $r->found(), $attr );
+		}
+	}
+
 	public function test_noscript_pixel_removed(): void {
 		$html = '<p>a</p><noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1&ev=PageView&noscript=1"/></noscript><p>b</p>';
 		$r    = $this->blocker()->rewrite( $html );
