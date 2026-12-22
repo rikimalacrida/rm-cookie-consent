@@ -109,7 +109,7 @@ test('X button equals reject', async () => {
   const v = await visitor();
   await v.page.goto(postUrl);
   await banner(v.page);
-  await v.page.click('[data-rm-action="close"]');
+  await v.page.click('#rm-cc [data-rm-action="close"]');
   await settle(v.page);
   const state = await v.page.evaluate(() => window.rmConsent.get().cats);
   assert.deepStrictEqual(JSON.parse(JSON.stringify(state)), { preferences: 0, statistics: 0, marketing: 0 });
