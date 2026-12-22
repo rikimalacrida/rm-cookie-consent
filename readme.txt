@@ -4,7 +4,7 @@ Tags: cookie, gdpr, consent, elementor, consent mode
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.0
+Stable tag: 0.2.1
 License: GPLv2 or later
 
 Banner e preferenze cookie con blocco reale degli script, Google Consent Mode v2, WP Consent API e registro dei consensi, compatibile con Elementor.
@@ -23,10 +23,13 @@ Il plugin è lo strumento: classificare correttamente i servizi e scrivere la co
 
 == Upgrade Notice ==
 
-= 0.2.0 =
+= 0.2.1 =
 Google Fonts diventa un servizio bloccato fino al consenso (categoria Preferenze). Sui siti che lo usano, alla prima visita dopo l'aggiornamento il servizio viene rilevato e il banner viene riproposto a tutti i visitatori; i siti che mostravano il banner "solo cookie tecnici" passano al banner completo, e chi non accetta le Preferenze vede i caratteri di riserva. Per evitarlo caricate i font in locale (Elementor › Impostazioni › Prestazioni) prima di aggiornare.
 
 == Changelog ==
+
+= 0.2.1 =
+* Più veloce su PHP 7.4–8.1: il blocco degli script non ricopia più la pagina per ogni elemento trovato.
 
 = 0.2.0 =
 * Nuovo: Analisi del sito (Cookie Consent › Analisi del sito).

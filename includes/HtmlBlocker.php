@@ -122,9 +122,12 @@ final class HtmlBlocker {
 	 * @param callable $callback Receives the token, returns its replacement.
 	 */
 	private static function scan( string $html, callable $callback ): string {
-		$out    = '';
-		$pos    = 0;
-		$len    = strlen( $html );
+		$out = '';
+		$pos = 0;
+		$len = strlen( $html );
+		// Search a lower-case copy made once: before PHP 8.2 every stripos() call lower-cases the
+		// whole rest of the page, which on a large page costs a copy per element found.
+		$lower  = strtolower( $html );
 		$next   = array();
 		$cursor = 0;
 		while ( $pos < $len ) {
@@ -132,7 +135,7 @@ final class HtmlBlocker {
 			$name  = '';
 			foreach ( self::ELEMENTS as $el ) {
 				if ( ! isset( $next[ $el ] ) || ( false !== $next[ $el ] && $next[ $el ] < $cursor ) ) {
-					$next[ $el ] = self::find_open( $html, $el, $cursor );
+					$next[ $el ] = self::find_open( $lower, $el, $cursor );
 				}
 				if ( false !== $next[ $el ] && ( null === $start || $next[ $el ] < $start ) ) {
 					$start = $next[ $el ];
@@ -148,7 +151,7 @@ final class HtmlBlocker {
 			}
 			$end = $open_end + 1;
 			if ( ! in_array( $name, self::OPEN_ONLY, true ) ) {
-				$close = stripos( $html, '</' . $name, $end );
+				$close = strpos( $lower, '</' . $name, $end );
 				$gt    = false === $close ? false : strpos( $html, '>', $close );
 				if ( false === $gt ) {
 					// Unclosed: not an element, keep scanning after its opening tag.
@@ -175,7 +178,7 @@ final class HtmlBlocker {
 	private static function find_open( string $html, string $name, int $offset ) {
 		$needle = '<' . $name;
 		$len    = strlen( $needle );
-		for ( $at = stripos( $html, $needle, $offset ); false !== $at; $at = stripos( $html, $needle, $offset ) ) {
+		for ( $at = strpos( $html, $needle, $offset ); false !== $at; $at = strpos( $html, $needle, $offset ) ) {
 			$after = $html[ $at + $len ] ?? '';
 			if ( '>' === $after || '/' === $after || ctype_space( $after ) ) {
 				return $at;
