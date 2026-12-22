@@ -8,3 +8,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 require dirname( __DIR__, 3 ) . '/vendor/autoload.php';
 require dirname( __DIR__, 3 ) . '/rm-cookie-consent.php';
+
+// Minimal i18n stubs so pure classes (catalog data) can be loaded without WordPress.
+if ( ! function_exists( '__' ) ) {
+	function __( $text, $domain = null ) { // phpcs:ignore
+		return $text;
+	}
+}
