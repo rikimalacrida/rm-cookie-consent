@@ -162,7 +162,7 @@ final class ConsentLog {
 		$last_id = PHP_INT_MAX;
 		do {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- custom table; $where is built from prepared parts.
-			$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE {$where} AND id < %d ORDER BY id DESC LIMIT %d", $last_id, $batch ), ARRAY_A );
+			$rows    = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE {$where} AND id < %d ORDER BY id DESC LIMIT %d", $last_id, $batch ), ARRAY_A );
 			$rows    = (array) $rows;
 			$fetched = count( $rows );
 			foreach ( $rows as $row ) {
