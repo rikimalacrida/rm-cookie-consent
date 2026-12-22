@@ -1,0 +1,36 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  php:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['7.4', '8.3']
+    services:
+      mysql:
+        image: mariadb:11
+        env: { MARIADB_ROOT_PASSWORD: root, MARIADB_DATABASE: wordpress_test, MARIADB_USER: wp, MARIADB_PASSWORD: wp }
+        ports: ['3306:3306']
+        options: --health-cmd="healthcheck.sh --connect" --health-interval=5s --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '${{ matrix.php }}', tools: composer }
+      - run: composer install --no-interaction --no-plugins
+      - run: composer lint
+        if: matrix.php == '8.3'
+      - run: composer test:unit
+      - name: WordPress core for integration tests
+        run: |
+          git clone -q --depth 1 --branch 7.2 https://github.com/WordPress/WordPress /tmp/wordpress
+          ln -s "$GITHUB_WORKSPACE" /tmp/wordpress/wp-content/plugins/rm-cookie-consent
+      - run: composer test:integration
+        env: { WP_CORE_DIR: /tmp/wordpress, WP_TESTS_DB_HOST: 127.0.0.1 }
+  js:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: npm ci
+      - run: npm run test:js

@@ -1,0 +1,14 @@
+{
+  "name": "rm-cookie-consent",
+  "private": true,
+  "license": "GPL-2.0-or-later",
+  "scripts": {
+    "test:js": "node --test \"tests/js/**/*.test.js\"",
+    "test:e2e": "node --test --test-concurrency=1 \"tests/e2e/**/*.spec.js\""
+  },
+  "devDependencies": {
+    "axe-core": "^4.10.0",
+    "esbuild": "^0.24.0",
+    "jsdom": "^25.0.0"
+  }
+}

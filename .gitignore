@@ -1,0 +1,8 @@
+/vendor/
+/node_modules/
+/assets/dist/
+/build/
+/.superpowers/
+*.zip
+.phpunit.result.cache
+tests/e2e/__screenshots__/*.actual.png
