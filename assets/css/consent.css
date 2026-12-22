@@ -471,6 +471,12 @@
 	display: none;
 }
 
+/* Room other floating buttons in the same corner leave for this one (button + gap). */
+html.rm-cc-launcher-left,
+html.rm-cc-launcher-right {
+	--rm-cc-launcher-space: 60px;
+}
+
 /* ---------- placeholders for blocked embeds ---------- */
 
 .rm-cc-placeholder {

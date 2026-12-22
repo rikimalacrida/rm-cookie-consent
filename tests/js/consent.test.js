@@ -419,3 +419,14 @@ test('scan mode keeps every loaded file in the resource timing list', () => {
   const visitor = load({ timingSpy: true });
   assert.deepStrictEqual(visitor.w.timingSizes, [], 'untouched for visitors');
 });
+
+test('the floating button corner is flagged on <html> from the first script, for other floating buttons', () => {
+  const left = load({ config: { floatingIcon: true, position: 'bottom-left' } });
+  assert.ok(left.d.documentElement.classList.contains('rm-cc-launcher-left'));
+  const right = load({ config: { floatingIcon: true, position: 'bottom-right' } });
+  assert.ok(right.d.documentElement.classList.contains('rm-cc-launcher-right'));
+  const off = load({ config: { floatingIcon: false, position: 'bottom-left' } });
+  assert.ok(!/rm-cc-launcher-/.test(off.d.documentElement.className));
+  const scan = load({ config: { floatingIcon: true, position: 'bottom-left', scan: 'deny' } });
+  assert.ok(scan.d.documentElement.classList.contains('rm-cc-launcher-left'), 'harmless in scan mode');
+});

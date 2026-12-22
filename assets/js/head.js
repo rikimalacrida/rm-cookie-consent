@@ -3,6 +3,10 @@
 	'use strict';
 	var c = w.rmConsentConfig || {};
 	var CATS = ['preferences', 'statistics', 'marketing'];
+	// Tell other floating buttons (e.g. Accessibility Toolkit) which bottom corner the cookie button takes.
+	if (c.floatingIcon && /^bottom-(left|right)$/.test(c.position || '')) {
+		d.documentElement.classList.add('rm-cc-launcher-' + c.position.slice(7));
+	}
 	// Site analysis: keep every loaded file in the list it reads (browsers keep 250 by default).
 	if (c.scan && w.performance && typeof w.performance.setResourceTimingBufferSize === 'function') {
 		w.performance.setResourceTimingBufferSize(5000);
