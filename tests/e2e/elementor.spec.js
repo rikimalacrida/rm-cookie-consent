@@ -119,9 +119,11 @@ test('elementor video widget shows placeholder before consent', async () => {
   assert.strictEqual(await widget.locator('.rm-cc-placeholder').count(), 1, 'placeholder in the video widget');
   assert.strictEqual(await widget.locator('iframe[src]').count(), 0);
   assert.deepStrictEqual(yt, [], 'no request to YouTube before consent');
-  await page.locator('[data-rm-action="accept"]').click();
+  await Promise.all([
+    page.waitForRequest(/youtube(-nocookie)?\.com\/embed\/aqz-KE-bpKQ/, { timeout: 5000 }),
+    page.locator('[data-rm-action="accept"]').click(),
+  ]);
   await widget.locator('iframe[src*="youtube"]').waitFor({ state: 'attached', timeout: 5000 });
-  assert.ok(yt.some((u) => /\/embed\/aqz-KE-bpKQ/.test(u)), 'video requested after consent');
   assert.deepStrictEqual(errors, []);
   await context.close();
   // Settings changes clear the Elementor element cache: with blocking off the video is a plain embed.
