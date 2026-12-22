@@ -1,0 +1,134 @@
+<?php
+namespace RM\CookieConsent\Tests\Integration;
+
+use RM\CookieConsent\Services;
+use RM\CookieConsent\Settings;
+use RM\CookieConsent\Snapshots;
+
+class ServicesTest extends \WP_UnitTestCase {
+
+	public function set_up(): void {
+		parent::set_up();
+		delete_option( Settings::OPTION );
+		delete_option( 'rm_cc_detected' );
+		delete_option( 'rm_cc_revision' );
+		delete_option( 'rm_cc_fingerprint' );
+		delete_option( 'rm_cc_text_hash' );
+		Services::sync();
+	}
+
+	private function save( array $changes ): void {
+		update_option( Settings::OPTION, Settings::merge( Settings::all(), $changes ) );
+	}
+
+	private function keys(): array {
+		return array_column( Services::active(), 'category', 'key' );
+	}
+
+	public function test_detected_service_becomes_active_with_default_category(): void {
+		$this->assertTrue( Services::record_detected( array( 'youtube' ), 'https://example.org/video/' ) );
+		$this->assertSame( array( 'youtube' => 'marketing' ), $this->keys() );
+		$active = Services::active();
+		$this->assertSame( 'detected', $active[0]['source'] );
+		$this->assertSame( 'https://example.org/video/', Services::detected()['youtube']['url'] );
+	}
+
+	public function test_record_detected_ignores_enabled_and_known(): void {
+		$this->save( array( 'blocking' => array( 'enabled_services' => array( 'ga4' ) ) ) );
+		$this->assertFalse( Services::record_detected( array( 'ga4', 'custom:0', 'nope' ), '/' ) );
+		$this->assertTrue( Services::record_detected( array( 'vimeo' ), '/' ) );
+		$this->assertFalse( Services::record_detected( array( 'vimeo' ), '/' ) );
+	}
+
+	public function test_detection_bumps_revision_and_creates_snapshot(): void {
+		$rev  = Services::revision();
+		$snap = Snapshots::current_id();
+		Services::record_detected( array( 'hotjar' ), '/' );
+		$this->assertSame( $rev + 1, Services::revision() );
+		$this->assertGreaterThan( $snap, Snapshots::current_id() );
+		$this->assertSame( 1, (int) Snapshots::get( Snapshots::current_id() )['reconsent'] );
+	}
+
+	public function test_category_override_applies(): void {
+		$this->save(
+			array(
+				'blocking' => array(
+					'enabled_services'   => array( 'youtube' ),
+					'service_categories' => array( 'youtube' => 'preferences' ),
+				),
+			)
+		);
+		$this->assertSame( 'preferences', Services::category_for( 'youtube' ) );
+		$this->assertSame( array( 'youtube' => 'preferences' ), $this->keys() );
+	}
+
+	public function test_gtm_consent_mode_makes_gtm_necessary(): void {
+		$this->assertSame( 'statistics', Services::category_for( 'gtm' ) );
+		$this->save( array( 'consent' => array( 'gtm_mode' => 'consent_mode' ) ) );
+		$this->assertSame( 'necessary', Services::category_for( 'gtm' ) );
+		$this->save( array( 'consent' => array( 'consent_mode' => false ) ) );
+		$this->assertSame( 'statistics', Services::category_for( 'gtm' ), 'without Consent Mode GTM cannot be trusted to wait' );
+	}
+
+	public function test_custom_rules_and_services_are_active(): void {
+		$this->save(
+			array(
+				'blocking' => array(
+					'custom_rules'    => array( array( 'label' => 'Tracker', 'pattern' => 'tracker.example.org', 'category' => 'marketing' ) ),
+					'custom_services' => array( array( 'id' => 'abc', 'name' => 'Pixel X', 'category' => 'statistics', 'head' => '', 'body' => '', 'cookies' => array() ) ),
+				),
+			)
+		);
+		$this->assertSame( 'marketing', Services::category_for( 'custom:0' ) );
+		$this->assertSame( 'statistics', Services::category_for( 'custom-abc' ) );
+		$this->assertSame( array( 'custom:0' => 'marketing', 'custom-abc' => 'statistics' ), $this->keys() );
+		$this->assertTrue( Services::has_optional() );
+	}
+
+	public function test_has_optional_false_with_only_recaptcha(): void {
+		$this->save( array( 'blocking' => array( 'enabled_services' => array( 'recaptcha' ) ) ) );
+		$this->assertFalse( Services::has_optional() );
+		$this->save( array( 'blocking' => array( 'enabled_services' => array( 'recaptcha', 'ga4' ) ) ) );
+		$this->assertTrue( Services::has_optional() );
+	}
+
+	public function test_text_change_creates_snapshot_without_revision_bump(): void {
+		$rev  = Services::revision();
+		$snap = Snapshots::current_id();
+		$this->save( array( 'texts' => array( 'banner_title' => 'Ciao' ) ) );
+		$this->assertSame( $rev, Services::revision() );
+		$this->assertGreaterThan( $snap, Snapshots::current_id() );
+		$this->assertSame( 0, (int) Snapshots::get( Snapshots::current_id() )['reconsent'] );
+	}
+
+	public function test_service_change_bumps_revision(): void {
+		$rev = Services::revision();
+		$this->save( array( 'blocking' => array( 'enabled_services' => array( 'ga4' ) ) ) );
+		$this->assertSame( $rev + 1, Services::revision() );
+	}
+
+	public function test_unrelated_change_does_nothing(): void {
+		$rev  = Services::revision();
+		$snap = Snapshots::current_id();
+		$this->save( array( 'design' => array( 'radius' => 4 ) ) );
+		$this->assertSame( $rev, Services::revision() );
+		$this->assertSame( $snap, Snapshots::current_id() );
+	}
+
+	public function test_force_reconsent_bumps_revision(): void {
+		$rev = Services::revision();
+		Services::force_reconsent();
+		$this->assertSame( $rev + 1, Services::revision() );
+		$this->assertSame( $rev + 1, (int) Snapshots::get( Snapshots::current_id() )['revision'] );
+	}
+
+	public function test_confirm_detected_moves_to_enabled_without_revision_bump(): void {
+		Services::record_detected( array( 'clarity' ), '/' );
+		$rev = Services::revision();
+		Services::confirm_detected( 'clarity' );
+		$this->assertContains( 'clarity', Settings::get( 'blocking.enabled_services' ) );
+		$this->assertArrayNotHasKey( 'clarity', Services::detected() );
+		$this->assertSame( $rev, Services::revision() );
+		$this->assertSame( 'catalog', Services::active()[0]['source'] );
+	}
+}

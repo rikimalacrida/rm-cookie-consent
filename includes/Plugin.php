@@ -35,14 +35,25 @@ final class Plugin {
 	 * Hook everything. Runs on plugins_loaded.
 	 */
 	public function boot(): void {
-		load_plugin_textdomain( 'rm-cookie-consent', false, dirname( plugin_basename( RM_CC_FILE ) ) . '/languages' );
+		add_action( 'init', array( $this, 'load_textdomain' ), 1 );
+		Snapshots::maybe_upgrade();
+		add_action( 'add_option_' . Settings::OPTION, array( Services::class, 'sync' ) );
+		add_action( 'update_option_' . Settings::OPTION, array( Services::class, 'sync' ) );
 		do_action( 'rm_cc_booted' );
+	}
+
+	/**
+	 * Translations (on init, never earlier).
+	 */
+	public function load_textdomain(): void {
+		load_plugin_textdomain( 'rm-cookie-consent', false, dirname( plugin_basename( RM_CC_FILE ) ) . '/languages' );
 	}
 
 	/**
 	 * Activation: create tables and schedules.
 	 */
 	public static function activate(): void {
+		Snapshots::install_table();
 	}
 
 	/**
