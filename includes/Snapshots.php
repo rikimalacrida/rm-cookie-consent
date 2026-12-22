@@ -14,9 +14,6 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Snapshots {
 
-	const DB_VERSION        = '1';
-	const DB_VERSION_OPTION = 'rm_cc_db_version';
-
 	/**
 	 * Table name.
 	 */
@@ -44,16 +41,6 @@ final class Snapshots {
 				KEY revision (revision)
 			) {$charset};"
 		);
-		update_option( self::DB_VERSION_OPTION, self::DB_VERSION, false );
-	}
-
-	/**
-	 * Run install_table() when the stored schema version is older (plugins_loaded).
-	 */
-	public static function maybe_upgrade(): void {
-		if ( get_option( self::DB_VERSION_OPTION ) !== self::DB_VERSION ) {
-			self::install_table();
-		}
 	}
 
 	/**
