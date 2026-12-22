@@ -44,6 +44,9 @@ final class Plugin {
 		add_action( 'update_option_' . Settings::OPTION, array( Services::class, 'sync' ) );
 		add_action( 'rest_api_init', array( Rest::class, 'register' ) );
 		add_action( ConsentLog::PURGE_HOOK, array( ConsentLog::class, 'run_purge' ) );
+		Frontend::boot();
+		OutputBuffer::boot();
+		WpConsentApi::boot();
 		do_action( 'rm_cc_booted' );
 	}
 

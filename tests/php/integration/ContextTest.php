@@ -1,0 +1,56 @@
+<?php
+namespace RM\CookieConsent\Tests\Integration;
+
+use RM\CookieConsent\Context;
+
+class ContextTest extends \WP_UnitTestCase {
+
+	public function tear_down(): void {
+		unset( $_GET['elementor-preview'], $_GET['action'] );
+		$_SERVER['REQUEST_METHOD'] = 'GET';
+		set_current_screen( 'front' );
+		parent::tear_down();
+	}
+
+	public function test_true_on_front_page(): void {
+		$this->go_to( home_url( '/' ) );
+		$this->assertTrue( Context::is_public_page() );
+	}
+
+	public function test_false_in_admin_rest_ajax_feed(): void {
+		set_current_screen( 'dashboard' );
+		$this->assertFalse( Context::is_public_page(), 'admin' );
+		set_current_screen( 'front' );
+
+		add_filter( 'wp_doing_ajax', '__return_true' );
+		$this->assertFalse( Context::is_public_page(), 'ajax' );
+		remove_filter( 'wp_doing_ajax', '__return_true' );
+
+		add_filter( 'wp_doing_cron', '__return_true' );
+		$this->assertFalse( Context::is_public_page(), 'cron' );
+		remove_filter( 'wp_doing_cron', '__return_true' );
+
+		$this->go_to( get_feed_link() );
+		$this->assertFalse( Context::is_public_page(), 'feed' );
+
+		$this->go_to( home_url( '/' ) );
+		$_SERVER['REQUEST_METHOD'] = 'POST';
+		$this->assertFalse( Context::is_public_page(), 'post request' );
+	}
+
+	public function test_false_on_sitemap(): void {
+		$this->go_to( home_url( '/' ) );
+		set_query_var( 'sitemap', 'index' );
+		$this->assertFalse( Context::is_public_page() );
+	}
+
+	public function test_false_with_elementor_preview_query_var(): void {
+		$this->go_to( home_url( '/' ) );
+		$_GET['elementor-preview'] = '12';
+		$this->assertTrue( Context::is_elementor_editing() );
+		$this->assertFalse( Context::is_public_page() );
+		unset( $_GET['elementor-preview'] );
+		$_GET['action'] = 'elementor';
+		$this->assertTrue( Context::is_elementor_editing() );
+	}
+}
